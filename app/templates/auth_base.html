@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1020">
+  <title>{% block title %}Piper Studio{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% include '_icons.html' %}
+
+  <div class="auth-shell">
+    <section class="auth-brand">
+      <div class="auth-brand-inner">
+        <a class="auth-logo" href="{{ url_for('web.index') }}">
+          <span class="brand-mark"><svg class="icon"><use href="#i-wave"></use></svg></span>
+          Piper <span>Studio</span>
+        </a>
+
+        <h1 class="auth-headline">Speech and images,<br><span>beautifully efficient.</span></h1>
+        <p class="auth-subtext">
+          A private workspace for generating natural voice audio and compressing images.
+          Fast enough for a tiny server, secure enough for serious work.
+        </p>
+
+        <div class="auth-features">
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><svg class="icon icon-sm"><use href="#i-bolt"></use></svg></span>
+            <div>
+              <strong>Background processing</strong>
+              <p>Heavy jobs run in a dedicated worker, so the interface stays instant.</p>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><svg class="icon icon-sm"><use href="#i-shield"></use></svg></span>
+            <div>
+              <strong>Private by default</strong>
+              <p>Your files and results are yours alone, with automatic cleanup.</p>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><svg class="icon icon-sm"><use href="#i-sparkles"></use></svg></span>
+            <div>
+              <strong>Built for small servers</strong>
+              <p>Lean resource use without compromising on capability.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-footer-note">Piper Studio &middot; Secure media workspace</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-stack">
+              {% for category, message in messages %}
+                {% if category == 'error' %}
+                  <div class="alert alert-error"><svg class="icon icon-sm"><use href="#i-alert"></use></svg><span>{{ message }}</span></div>
+                {% elif category == 'success' %}
+                  <div class="alert alert-success"><svg class="icon icon-sm"><use href="#i-check-circle"></use></svg><span>{{ message }}</span></div>
+                {% else %}
+                  <div class="alert alert-warning"><svg class="icon icon-sm"><use href="#i-info"></use></svg><span>{{ message }}</span></div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </section>
+  </div>
+
+  {% block scripts %}
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+  {% endblock %}
+</body>
+</html>

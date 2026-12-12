@@ -1,0 +1,2602 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1020">
+    <title>Encodra — Media Encoding Studio</title>
+    <script>document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('encodra-theme') || 'light');</script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #5b5bf7;
+            --brand-600: #4a4ae6;
+            --brand-700: #3f3fd2;
+            --brand-2: #22c3ee;
+            --brand-3: #8b5cf6;
+            --grad: linear-gradient(135deg, #5b5bf7 0%, #8b5cf6 55%, #22c3ee 100%);
+            --sidebar-w: 264px;
+            --topbar-h: 64px;
+            --radius: 16px;
+            --app-bg: #f4f6fb;
+            --card-bg: #ffffff;
+            --soft: #f0f2f8;
+            --line: #e7e9f2;
+            --bs-primary: #5b5bf7;
+            --bs-primary-rgb: 91, 91, 247;
+            --bs-link-color-rgb: 91, 91, 247;
+            --bs-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --bs-border-color: var(--line);
+        }
+
+        [data-bs-theme=dark] {
+            --app-bg: #0a0d18;
+            --card-bg: #111527;
+            --soft: #181d34;
+            --line: #232a45;
+            --bs-body-bg: #111527;
+            --bs-border-color: #232a45;
+            --bs-tertiary-bg: #181d34;
+        }
+
+        /* ---------- Base / responsiveness ---------- */
+        html {
+            font-size: clamp(14px, 13.2px + .22vw, 16px);
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%
+        }
+
+        body {
+            background: var(--app-bg);
+            overflow-x: hidden;
+            letter-spacing: -.005em
+        }
+
+        [x-cloak] {
+            display: none !important
+        }
+
+        .min-w-0 {
+            min-width: 0
+        }
+
+        img,
+        svg,
+        video {
+            max-width: 100%
+        }
+
+        @media (max-width:767.98px) {
+
+            .form-control,
+            .form-select,
+            .input-group-text {
+                font-size: 16px
+            }
+        }
+
+        /* stops iOS zoom */
+        .form-control,
+        .form-select {
+            border-color: var(--line);
+            border-radius: 10px
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 .2rem rgba(91, 91, 247, .18)
+        }
+
+        .input-group>.form-control,
+        .input-group>.input-group-text {
+            border-color: var(--line)
+        }
+
+        .form-check-input:checked {
+            background-color: var(--brand);
+            border-color: var(--brand)
+        }
+
+        .form-check-input:focus {
+            box-shadow: 0 0 0 .2rem rgba(91, 91, 247, .18);
+            border-color: var(--brand)
+        }
+
+        .form-range::-webkit-slider-thumb {
+            background: var(--brand)
+        }
+
+        .form-range::-moz-range-thumb {
+            background: var(--brand)
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: .85rem
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 500
+        }
+
+        .btn-primary {
+            --bs-btn-bg: var(--brand);
+            --bs-btn-border-color: var(--brand);
+            --bs-btn-hover-bg: var(--brand-600);
+            --bs-btn-hover-border-color: var(--brand-600);
+            --bs-btn-active-bg: var(--brand-700);
+            --bs-btn-active-border-color: var(--brand-700);
+            --bs-btn-disabled-bg: var(--brand);
+            --bs-btn-disabled-border-color: var(--brand)
+        }
+
+        .btn-grad {
+            background: var(--grad);
+            color: #fff;
+            border: 0;
+            box-shadow: 0 8px 22px -10px rgba(91, 91, 247, .8)
+        }
+
+        .btn-grad:hover {
+            color: #fff;
+            filter: brightness(1.07)
+        }
+
+        .btn-soft {
+            background: var(--soft);
+            border: 1px solid var(--line);
+            color: var(--bs-emphasis-color)
+        }
+
+        .btn-soft:hover {
+            background: var(--line)
+        }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-w);
+            background: #0d1020;
+            color: #c9cde4;
+            display: flex;
+            flex-direction: column;
+            z-index: 1050;
+            transform: translateX(-100%);
+            transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+            overflow: hidden
+        }
+
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            top: -140px;
+            left: -120px;
+            background: radial-gradient(circle, rgba(91, 91, 247, .35), transparent 65%);
+            pointer-events: none
+        }
+
+        .sidebar.open {
+            transform: none;
+            box-shadow: 0 0 60px rgba(0, 0, 0, .5)
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 20, .55);
+            backdrop-filter: blur(2px);
+            z-index: 1040
+        }
+
+        @media (min-width:992px) {
+            .sidebar {
+                transform: none
+            }
+
+            .main {
+                margin-left: var(--sidebar-w)
+            }
+
+            .backdrop {
+                display: none
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: 1.25rem 1.25rem 1rem;
+            position: relative
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--grad);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.15rem;
+            box-shadow: 0 10px 24px -8px rgba(91, 91, 247, .85);
+            flex-shrink: 0
+        }
+
+        .brand-name {
+            font-weight: 800;
+            color: #fff;
+            font-size: 1.15rem;
+            line-height: 1.1;
+            letter-spacing: -.02em
+        }
+
+        .brand-sub {
+            font-size: .7rem;
+            color: #7d84a8;
+            letter-spacing: .04em
+        }
+
+        .nav-side {
+            padding: .25rem .75rem;
+            flex: 1;
+            overflow-y: auto;
+            position: relative
+        }
+
+        .nav-label {
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            color: #5f6689;
+            padding: .9rem .8rem .4rem;
+            font-weight: 600
+        }
+
+        .nav-side a {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            padding: .65rem .8rem;
+            border-radius: 10px;
+            color: #a9afcf;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .92rem;
+            margin-bottom: 2px;
+            transition: .15s
+        }
+
+        .nav-side a i {
+            font-size: 1.05rem
+        }
+
+        .nav-side a:hover {
+            background: rgba(255, 255, 255, .05);
+            color: #fff
+        }
+
+        .nav-side a.active {
+            background: linear-gradient(90deg, rgba(91, 91, 247, .3), rgba(91, 91, 247, .05));
+            color: #fff;
+            box-shadow: inset 3px 0 0 var(--brand)
+        }
+
+        .nav-side a .count {
+            margin-left: auto;
+            background: var(--brand);
+            color: #fff;
+            font-size: .68rem;
+            padding: .12rem .45rem;
+            border-radius: 20px;
+            font-weight: 600
+        }
+
+        .side-card {
+            margin: .75rem;
+            padding: 1rem;
+            border-radius: 14px;
+            background: linear-gradient(160deg, rgba(91, 91, 247, .22), rgba(34, 195, 238, .08));
+            border: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .side-card .bar {
+            height: 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .1);
+            overflow: hidden
+        }
+
+        .side-card .bar span {
+            display: block;
+            height: 100%;
+            background: var(--grad)
+        }
+
+        /* ---------- Topbar ---------- */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: 0 clamp(.75rem, 2vw, 1.75rem);
+            background: var(--app-bg);
+            background: color-mix(in srgb, var(--app-bg) 80%, transparent);
+            backdrop-filter: saturate(1.4) blur(12px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .page-title {
+            font-size: clamp(1.05rem, .95rem + .5vw, 1.35rem);
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -.02em
+        }
+
+        .crumb {
+            font-size: .75rem;
+            color: var(--bs-secondary-color)
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: var(--card-bg);
+            display: grid;
+            place-items: center;
+            color: var(--bs-body-color);
+            position: relative;
+            flex-shrink: 0;
+            transition: .15s
+        }
+
+        .icon-btn:hover {
+            border-color: var(--brand);
+            color: var(--brand)
+        }
+
+        .icon-btn .dot {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: 2px solid var(--card-bg)
+        }
+
+        .search {
+            align-items: center;
+            gap: .5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 0 .75rem;
+            height: 40px;
+            width: min(320px, 28vw)
+        }
+
+        .search input {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            width: 100%;
+            font-size: .9rem;
+            color: var(--bs-body-color)
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--grad);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: .85rem;
+            flex-shrink: 0
+        }
+
+        .dropdown-panel {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            width: min(340px, calc(100vw - 1.5rem));
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, .25);
+            z-index: 1060;
+            overflow: hidden
+        }
+
+        .notif-item {
+            display: flex;
+            gap: .75rem;
+            padding: .8rem 1rem;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .notif-item:last-child {
+            border-bottom: 0
+        }
+
+        /* ---------- Content & cards ---------- */
+        .content {
+            padding: clamp(.85rem, 2vw, 1.75rem);
+            max-width: 1640px;
+            margin: 0 auto
+        }
+
+        .card-x {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 28px -14px rgba(16, 24, 40, .10);
+            min-width: 0
+        }
+
+        .card-x>.hd {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap
+        }
+
+        .card-x>.bd {
+            padding: 1.25rem
+        }
+
+        @media (max-width:575.98px) {
+
+            .card-x>.hd,
+            .card-x>.bd {
+                padding: 1rem
+            }
+        }
+
+        .hd-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: rgba(91, 91, 247, .1);
+            color: var(--brand);
+            flex-shrink: 0;
+            font-size: 1.05rem
+        }
+
+        .hd-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -.01em
+        }
+
+        .hd-sub {
+            font-size: .8rem;
+            color: var(--bs-secondary-color);
+            margin: 0
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .3rem .65rem;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 600;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .chip-brand {
+            background: rgba(91, 91, 247, .1);
+            border-color: rgba(91, 91, 247, .25);
+            color: var(--brand)
+        }
+
+        [data-bs-theme=dark] .chip-brand {
+            color: #a5a8ff
+        }
+
+        .value-pill {
+            background: var(--grad);
+            color: #fff;
+            font-weight: 700;
+            font-size: .8rem;
+            padding: .2rem .6rem;
+            border-radius: 8px;
+            min-width: 2.4rem;
+            text-align: center
+        }
+
+        /* Hero */
+        .hero {
+            border-radius: 20px;
+            background: var(--grad);
+            color: #fff;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -60px -120px auto;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .12)
+        }
+
+        .hero-body {
+            position: relative;
+            z-index: 1;
+            padding: clamp(1.1rem, 3vw, 2rem);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            gap: .4rem;
+            align-items: center;
+            font-size: .75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, .18);
+            padding: .3rem .7rem;
+            border-radius: 20px;
+            margin-bottom: .6rem
+        }
+
+        .hero-title {
+            font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin: 0 0 .25rem
+        }
+
+        .hero-sub {
+            opacity: .9
+        }
+
+        /* Stats */
+        .stat {
+            display: flex;
+            gap: .9rem;
+            align-items: flex-start;
+            padding: 1.1rem;
+            height: 100%
+        }
+
+        .stat-ico {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            color: var(--c);
+            background: color-mix(in srgb, var(--c) 13%, transparent);
+            flex-shrink: 0
+        }
+
+        .stat-label {
+            font-size: .78rem;
+            color: var(--bs-secondary-color);
+            font-weight: 500
+        }
+
+        .stat-value {
+            font-size: clamp(1.3rem, 1.1rem + .8vw, 1.75rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.2
+        }
+
+        .stat-trend {
+            font-size: .72rem;
+            font-weight: 600
+        }
+
+        .stat-trend.up {
+            color: #10b981
+        }
+
+        .stat-trend.down {
+            color: #ef4444
+        }
+
+        @media (max-width:575.98px) {
+            .stat {
+                flex-direction: column;
+                gap: .6rem;
+                padding: .9rem
+            }
+        }
+
+        /* Chart */
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            gap: clamp(.35rem, 1.5vw, 1rem);
+            height: clamp(160px, 28vw, 240px)
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .4rem;
+            height: 100%;
+            min-width: 0
+        }
+
+        .bar-track {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            background: var(--soft);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .bar {
+            width: 100%;
+            background: var(--grad);
+            border-radius: 10px;
+            position: relative;
+            transition: height .6s
+        }
+
+        .bar span {
+            position: absolute;
+            top: -1.4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: .7rem;
+            font-weight: 700;
+            color: var(--bs-emphasis-color)
+        }
+
+        .bar-col small {
+            font-size: .72rem;
+            color: var(--bs-secondary-color)
+        }
+
+        .meter {
+            height: 8px;
+            border-radius: 8px;
+            background: var(--soft);
+            overflow: hidden
+        }
+
+        .meter span {
+            display: block;
+            height: 100%;
+            border-radius: 8px;
+            transition: width .6s
+        }
+
+        /* Segmented / tabs */
+        .seg {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem;
+            padding: .25rem;
+            background: var(--soft);
+            border-radius: 12px;
+            border: 1px solid var(--line)
+        }
+
+        .seg input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .seg label {
+            flex: 1 1 auto;
+            text-align: center;
+            padding: .55rem .75rem;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: .84rem;
+            color: var(--bs-secondary-color);
+            white-space: nowrap;
+            transition: .15s;
+            margin: 0
+        }
+
+        .seg input:checked+label {
+            background: var(--card-bg);
+            color: var(--brand);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .12)
+        }
+
+        [data-bs-theme=dark] .seg input:checked+label {
+            color: #b4b7ff
+        }
+
+        .tabs {
+            display: flex;
+            gap: .25rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: .25rem;
+            background: var(--soft);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            width: 100%
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none
+        }
+
+        .tabs button {
+            flex: 1 0 auto;
+            border: 0;
+            background: transparent;
+            padding: .55rem .9rem;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: .84rem;
+            color: var(--bs-secondary-color);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem
+        }
+
+        .tabs button.active {
+            background: var(--card-bg);
+            color: var(--brand);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .12)
+        }
+
+        [data-bs-theme=dark] .tabs button.active {
+            color: #b4b7ff
+        }
+
+        /* Dropzone */
+        .dropzone {
+            display: block;
+            border: 2px dashed var(--line);
+            border-radius: 14px;
+            padding: clamp(1.1rem, 3vw, 2rem);
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+            background: var(--soft);
+            margin: 0
+        }
+
+        .dropzone:hover,
+        .dropzone.drag {
+            border-color: var(--brand);
+            background: rgba(91, 91, 247, .06)
+        }
+
+        .dropzone.has {
+            text-align: left;
+            border-style: solid
+        }
+
+        .dz-ico {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--grad);
+            color: #fff;
+            display: inline-grid;
+            place-items: center;
+            font-size: 1.5rem;
+            margin-bottom: .75rem;
+            box-shadow: 0 10px 24px -10px rgba(91, 91, 247, .8)
+        }
+
+        .file-ico {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(91, 91, 247, .12);
+            color: var(--brand);
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0
+        }
+
+        /* Option tiles */
+        .opt {
+            display: flex;
+            gap: .8rem;
+            padding: .85rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            cursor: pointer;
+            align-items: flex-start;
+            height: 100%;
+            transition: .15s;
+            margin: 0
+        }
+
+        .opt:hover {
+            border-color: rgba(91, 91, 247, .5)
+        }
+
+        .opt:has(input:checked) {
+            border-color: var(--brand);
+            background: rgba(91, 91, 247, .06)
+        }
+
+        .opt b {
+            display: block;
+            font-size: .88rem
+        }
+
+        .opt small {
+            display: block;
+            color: var(--bs-secondary-color);
+            font-size: .76rem;
+            line-height: 1.35
+        }
+
+        .opt .form-switch {
+            padding: 0;
+            margin: 0;
+            flex-shrink: 0
+        }
+
+        .opt .form-switch .form-check-input {
+            margin: 0;
+            width: 2.2em;
+            height: 1.2em;
+            cursor: pointer
+        }
+
+        /* Command */
+        .cmd {
+            background: #0b0e1c;
+            color: #d6daf5;
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .78rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            max-height: min(420px, 55vh);
+            overflow: auto;
+            margin: 0;
+            border: 1px solid #1d2240
+        }
+
+        .cmd .c {
+            color: #fff;
+            font-weight: 700
+        }
+
+        .cmd .f {
+            color: #8f9dff
+        }
+
+        .cmd .s {
+            color: #7ee0b5
+        }
+
+        .cmd .v {
+            color: #f8c27a
+        }
+
+        .cmd .bs {
+            color: #4d5478
+        }
+
+        .term-dots {
+            display: flex;
+            gap: 6px
+        }
+
+        .term-dots i {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: block
+        }
+
+        .kv {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .55rem 0;
+            border-bottom: 1px dashed var(--line);
+            font-size: .86rem
+        }
+
+        .kv:last-child {
+            border-bottom: 0
+        }
+
+        .kv span:first-child {
+            color: var(--bs-secondary-color)
+        }
+
+        .kv span:last-child {
+            font-weight: 600;
+            text-align: right;
+            min-width: 0;
+            overflow-wrap: anywhere
+        }
+
+        .warn {
+            display: flex;
+            gap: .6rem;
+            padding: .65rem .8rem;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, .1);
+            color: #b45309;
+            font-size: .8rem;
+            border: 1px solid rgba(245, 158, 11, .25)
+        }
+
+        [data-bs-theme=dark] .warn {
+            color: #fbbf24
+        }
+
+        .ok {
+            display: flex;
+            gap: .6rem;
+            padding: .65rem .8rem;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, .1);
+            color: #047857;
+            font-size: .8rem;
+            border: 1px solid rgba(16, 185, 129, .25)
+        }
+
+        [data-bs-theme=dark] .ok {
+            color: #34d399
+        }
+
+        @media (min-width:1200px) {
+            .sticky-xl {
+                position: sticky;
+                top: calc(var(--topbar-h) + 1.25rem)
+            }
+        }
+
+        /* Status */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .25rem .6rem;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .st-running {
+            background: rgba(91, 91, 247, .12);
+            color: var(--brand)
+        }
+
+        .st-queued {
+            background: rgba(100, 116, 139, .14);
+            color: #64748b
+        }
+
+        .st-paused {
+            background: rgba(245, 158, 11, .14);
+            color: #d97706
+        }
+
+        .st-done {
+            background: rgba(16, 185, 129, .14);
+            color: #059669
+        }
+
+        .st-failed {
+            background: rgba(239, 68, 68, .13);
+            color: #dc2626
+        }
+
+        .st-canceled {
+            background: rgba(100, 116, 139, .12);
+            color: #94a3b8
+        }
+
+        [data-bs-theme=dark] .st-running {
+            color: #a5a8ff
+        }
+
+        .spin {
+            animation: spin 1.1s linear infinite;
+            display: inline-block
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .prog {
+            height: 8px;
+            border-radius: 8px;
+            background: var(--soft);
+            overflow: hidden
+        }
+
+        .prog span {
+            display: block;
+            height: 100%;
+            background: var(--grad);
+            border-radius: 8px;
+            transition: width .5s
+        }
+
+        .prog.done span {
+            background: #10b981
+        }
+
+        .prog.failed span {
+            background: #ef4444
+        }
+
+        .table-x {
+            margin: 0;
+            --bs-table-bg: transparent
+        }
+
+        .table-x th {
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--bs-secondary-color);
+            font-weight: 600;
+            border-bottom: 1px solid var(--line);
+            padding: .8rem 1rem;
+            white-space: nowrap
+        }
+
+        .table-x td {
+            padding: .9rem 1rem;
+            vertical-align: middle;
+            border-color: var(--line);
+            font-size: .88rem
+        }
+
+        .job-card {
+            padding: 1rem;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .job-card:last-child {
+            border-bottom: 0
+        }
+
+        .act {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            background: var(--card-bg);
+            display: inline-grid;
+            place-items: center;
+            color: var(--bs-body-color);
+            transition: .15s
+        }
+
+        .act:hover {
+            border-color: var(--brand);
+            color: var(--brand)
+        }
+
+        .act.danger:hover {
+            border-color: #ef4444;
+            color: #ef4444
+        }
+
+        /* Presets */
+        .preset {
+            padding: 1.15rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+            transition: .2s
+        }
+
+        .preset:hover {
+            transform: translateY(-3px);
+            border-color: rgba(91, 91, 247, .45);
+            box-shadow: 0 18px 40px -20px rgba(91, 91, 247, .5)
+        }
+
+        .preset-ico {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: var(--grad);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem
+        }
+
+        /* Mobile action bar, modal, toasts */
+        .mobile-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1030;
+            padding: .65rem .75rem calc(.65rem + env(safe-area-inset-bottom));
+            background: var(--card-bg);
+            border-top: 1px solid var(--line);
+            display: flex;
+            gap: .5rem;
+            box-shadow: 0 -10px 30px -15px rgba(0, 0, 0, .25)
+        }
+
+        .mobile-bar .btn {
+            flex: 1;
+            padding: .7rem
+        }
+
+        .pad-bar {
+            padding-bottom: 90px
+        }
+
+        @media (min-width:1200px) {
+            .mobile-bar {
+                display: none
+            }
+
+            .pad-bar {
+                padding-bottom: 0
+            }
+        }
+
+        .modal-x {
+            position: fixed;
+            inset: 0;
+            z-index: 1080;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            background: rgba(8, 10, 20, .6);
+            backdrop-filter: blur(3px)
+        }
+
+        .modal-x .box {
+            width: 100%;
+            max-width: 640px;
+            max-height: calc(100dvh - 2rem);
+            overflow: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5)
+        }
+
+        .toasts {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1090;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+            width: min(360px, calc(100vw - 2rem))
+        }
+
+        @media (max-width:1199.98px) {
+            .toasts.lift {
+                bottom: 92px
+            }
+        }
+
+        .toast-x {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: .85rem 1rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, .3)
+        }
+
+        .toast-x .ti {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0
+        }
+
+        footer.foot {
+            font-size: .78rem;
+            color: var(--bs-secondary-color);
+            padding: 1.5rem 0 .5rem;
+            text-align: center
+        }
+    </style>
+</head>
+
+<body x-data="app()" :class="{'overflow-hidden': sidebar || modal}">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" :class="{open: sidebar}">
+        <div class="brand">
+            <div class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="min-w-0">
+                <div class="brand-name">Encodra</div>
+                <div class="brand-sub">MEDIA ENCODING STUDIO</div>
+            </div>
+            <button class="btn btn-sm text-white ms-auto d-lg-none" @click="sidebar=false" aria-label="Close menu"><i
+                    class="bi bi-x-lg"></i></button>
+        </div>
+        <nav class="nav-side">
+            <div class="nav-label">Workspace</div>
+            <template x-for="n in nav" :key="n.id">
+                <a href="#" :class="{active: page===n.id}" @click.prevent="go(n.id)">
+                    <i class="bi" :class="n.icon"></i><span x-text="n.label"></span>
+                    <span class="count" x-show="n.id==='queue' && activeCount>0" x-text="activeCount"></span>
+                </a>
+            </template>
+            <div class="nav-label">Resources</div>
+            <a href="https://ffmpeg.org/documentation.html" target="_blank" rel="noopener"><i
+                    class="bi bi-book"></i><span>FFmpeg Docs</span><i
+                    class="bi bi-box-arrow-up-right ms-auto small"></i></a>
+        </nav>
+        <div class="side-card">
+            <div class="d-flex justify-content-between small mb-2"><span
+                    class="text-white fw-semibold">Storage</span><span x-text="metrics.disk+'%'"></span></div>
+            <div class="bar mb-2"><span :style="`width:${metrics.disk}%`"></span></div>
+            <div style="font-size:.72rem;color:#8d93b8">1.42 TB of 2 TB used · /srv/media</div>
+        </div>
+    </aside>
+    <div class="backdrop" x-show="sidebar" x-transition.opacity @click="sidebar=false" x-cloak></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn d-lg-none" @click="sidebar=true" aria-label="Open menu"><i
+                    class="bi bi-list fs-5"></i></button>
+            <div class="min-w-0 flex-grow-1">
+                <div class="crumb d-none d-sm-block">Encodra / <span x-text="pageTitle"></span></div>
+                <h1 class="page-title text-truncate" x-text="pageTitle"></h1>
+            </div>
+            <div class="search d-none d-md-flex"><i class="bi bi-search text-body-secondary"></i><input
+                    placeholder="Search jobs, presets…" x-model="search" @keydown.enter="go('queue')"></div>
+            <button class="icon-btn" @click="dark=!dark" :aria-label="dark?'Light mode':'Dark mode'"><i class="bi"
+                    :class="dark?'bi-sun':'bi-moon-stars'"></i></button>
+            <div class="position-relative" @click.outside="notif=false">
+                <button class="icon-btn" @click="notif=!notif" aria-label="Notifications"><i
+                        class="bi bi-bell"></i><span class="dot" x-show="notes.length"></span></button>
+                <div class="dropdown-panel" x-show="notif" x-transition x-cloak>
+                    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                        <b class="small">Notifications</b><button class="btn btn-sm btn-link p-0 text-decoration-none"
+                            @click="notes=[]">Clear</button>
+                    </div>
+                    <template x-for="n in notes.slice(0,6)" :key="n.id">
+                        <div class="notif-item">
+                            <div class="hd-ico" style="width:32px;height:32px"><i class="bi" :class="n.icon"></i></div>
+                            <div class="min-w-0">
+                                <div class="small fw-semibold text-truncate" x-text="n.title"></div>
+                                <div class="small text-body-secondary text-truncate" x-text="n.msg"></div>
+                            </div>
+                        </div>
+                    </template>
+                    <div class="p-3 small text-center text-body-secondary" x-show="!notes.length">You're all caught up
+                        🎉</div>
+                </div>
+            </div>
+            <div class="avatar d-none d-sm-grid">AK</div>
+        </header>
+
+        <main class="content" :class="{'pad-bar': page==='encoder'}">
+
+            <!-- ================= DASHBOARD ================= -->
+            <section x-show="page==='dashboard'" x-cloak>
+                <div class="hero mb-3 mb-lg-4">
+                    <div class="hero-body">
+                        <div class="min-w-0">
+                            <span class="hero-kicker"><i class="bi bi-cpu"></i> FFmpeg 7.1 · NVENC detected</span>
+                            <h2 class="hero-title">Welcome back, Alex 👋</h2>
+                            <p class="hero-sub mb-0"><b x-text="count('running')"></b> encodes running · <b
+                                    x-text="count('queued')"></b> waiting in queue</p>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-light fw-semibold" @click="go('encoder')"><i
+                                    class="bi bi-plus-lg me-1"></i>New encode</button>
+                            <button class="btn btn-outline-light" @click="go('queue')"><i
+                                    class="bi bi-list-task me-1"></i>Queue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 g-lg-4 mb-3 mb-lg-4">
+                    <template x-for="st in stats" :key="st.l">
+                        <div class="col-6 col-xl-3">
+                            <div class="card-x stat">
+                                <div class="stat-ico" :style="`--c:${st.c}`"><i class="bi" :class="st.i"></i></div>
+                                <div class="min-w-0">
+                                    <div class="stat-label" x-text="st.l"></div>
+                                    <div class="stat-value" x-text="st.v"></div>
+                                    <div class="stat-trend" :class="st.up?'up':'down'"><i class="bi"
+                                            :class="st.up?'bi-arrow-up-right':'bi-arrow-down-right'"></i> <span
+                                            x-text="st.t"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="row g-3 g-lg-4 mb-3 mb-lg-4">
+                    <div class="col-12 col-xl-8">
+                        <div class="card-x h-100">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-bar-chart-line"></i></div>
+                                <div class="min-w-0">
+                                    <h3 class="hd-title">Encoding throughput</h3>
+                                    <p class="hd-sub">Hours of media processed this week</p>
+                                </div><span class="chip ms-auto">Last 7 days</span>
+                            </div>
+                            <div class="bd pt-4">
+                                <div class="chart">
+                                    <template x-for="d in week" :key="d.d">
+                                        <div class="bar-col">
+                                            <div class="bar-track">
+                                                <div class="bar" :style="`height:${d.v/maxWeek*100}%`"><span
+                                                        x-text="d.v"></span></div>
+                                            </div><small x-text="d.d"></small>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="card-x h-100">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-pie-chart"></i></div>
+                                <div>
+                                    <h3 class="hd-title">Codec usage</h3>
+                                    <p class="hd-sub">Share of output this month</p>
+                                </div>
+                            </div>
+                            <div class="bd d-flex flex-column gap-3">
+                                <template x-for="c in codecUse" :key="c.n">
+                                    <div>
+                                        <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold"
+                                                x-text="c.n"></span><span class="text-body-secondary"
+                                                x-text="c.p+'%'"></span></div>
+                                        <div class="meter"><span :style="`width:${c.p}%;background:${c.c}`"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 g-lg-4">
+                    <div class="col-12 col-xl-7">
+                        <div class="card-x h-100">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-activity"></i></div>
+                                <div>
+                                    <h3 class="hd-title">Live jobs</h3>
+                                    <p class="hd-sub">Currently encoding & up next</p>
+                                </div><button class="btn btn-sm btn-soft ms-auto" @click="go('queue')">View all</button>
+                            </div>
+                            <div>
+                                <template
+                                    x-for="j in jobs.filter(x=>['running','queued','paused'].includes(x.status)).slice(0,4)"
+                                    :key="j.id">
+                                    <div class="job-card">
+                                        <div class="d-flex align-items-center gap-3 mb-2">
+                                            <div class="file-ico" style="width:40px;height:40px;font-size:1.1rem"><i
+                                                    class="bi"
+                                                    :class="isAudioFile(j.name)?'bi-music-note-beamed':'bi-film'"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-semibold text-truncate small" x-text="j.name"></div>
+                                                <div class="small text-body-secondary text-truncate" x-text="j.preset">
+                                                </div>
+                                            </div>
+                                            <span class="status" :class="statusMeta(j.status).c"><i class="bi"
+                                                    :class="[statusMeta(j.status).i, j.status==='running'?'spin':'']"></i><span
+                                                    x-text="statusMeta(j.status).l"></span></span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="prog flex-grow-1"><span :style="`width:${j.progress}%`"></span>
+                                            </div><small class="fw-semibold" style="min-width:3ch"
+                                                x-text="Math.floor(j.progress)+'%'"></small>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="p-4 text-center text-body-secondary small" x-show="!activeCount">No active
+                                    jobs. <a href="#" @click.prevent="go('encoder')">Start an encode</a></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="card-x h-100">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-hdd-rack"></i></div>
+                                <div>
+                                    <h3 class="hd-title">Encoder node</h3>
+                                    <p class="hd-sub">enc-node-01 · 32 threads · RTX 4000</p>
+                                </div><span class="chip ms-auto" style="color:#10b981"><i class="bi bi-circle-fill"
+                                        style="font-size:.5rem"></i>Online</span>
+                            </div>
+                            <div class="bd d-flex flex-column gap-3">
+                                <template
+                                    x-for="m in [{k:'cpu',l:'CPU',c:'#5b5bf7'},{k:'gpu',l:'GPU (NVENC)',c:'#8b5cf6'},{k:'ram',l:'Memory',c:'#22c3ee'},{k:'disk',l:'Disk',c:'#f59e0b'}]"
+                                    :key="m.k">
+                                    <div>
+                                        <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold"
+                                                x-text="m.l"></span><span class="text-body-secondary"
+                                                x-text="metrics[m.k]+'%'"></span></div>
+                                        <div class="meter"><span
+                                                :style="`width:${metrics[m.k]}%;background:${m.c}`"></span></div>
+                                    </div>
+                                </template>
+                                <div class="row g-2 pt-1">
+                                    <div class="col-6"><button class="btn btn-soft w-100" @click="go('presets')"><i
+                                                class="bi bi-collection me-1"></i>Presets</button></div>
+                                    <div class="col-6"><button class="btn btn-soft w-100" @click="go('settings')"><i
+                                                class="bi bi-gear me-1"></i>Settings</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ENCODER ================= -->
+            <section x-show="page==='encoder'" x-cloak>
+                <div class="row g-3 g-lg-4">
+                    <div class="col-12 col-xl-8 d-flex flex-column gap-3 gap-lg-4">
+
+                        <!-- Source -->
+                        <div class="card-x">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-cloud-arrow-up"></i></div>
+                                <div class="min-w-0">
+                                    <h3 class="hd-title">Source media</h3>
+                                    <p class="hd-sub">Drop a file or reference a server path</p>
+                                </div>
+                                <span class="chip chip-brand ms-auto"><i class="bi bi-bookmark-star"></i><span
+                                        x-text="presetLabel"></span></span>
+                            </div>
+                            <div class="bd">
+                                <label class="dropzone" :class="{drag: dragging, has: file}"
+                                    @dragover.prevent="dragging=true" @dragleave.prevent="dragging=false"
+                                    @drop.prevent="dragging=false; pick($event.dataTransfer.files[0])">
+                                    <input type="file" accept="video/*,audio/*" class="d-none"
+                                        @change="pick($event.target.files[0]); $event.target.value=''">
+                                    <template x-if="!file">
+                                        <div>
+                                            <div class="dz-ico"><i class="bi bi-upload"></i></div>
+                                            <div class="fw-bold">Drop video or audio here</div>
+                                            <div class="small text-body-secondary">or <span
+                                                    class="text-primary fw-semibold">browse files</span> · MP4, MOV,
+                                                MKV, WebM, WAV, MP3, FLAC…</div>
+                                        </div>
+                                    </template>
+                                    <template x-if="file">
+                                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                                            <div class="file-ico"><i class="bi"
+                                                    :class="file.type.startsWith('audio')?'bi-music-note-beamed':'bi-film'"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-bold text-truncate" x-text="file.name"></div>
+                                                <div class="d-flex flex-wrap gap-2 mt-1">
+                                                    <span class="chip"><i class="bi bi-hdd"></i><span
+                                                            x-text="fmtBytes(file.size)"></span></span>
+                                                    <span class="chip" x-show="probe.duration"><i
+                                                            class="bi bi-clock"></i><span
+                                                            x-text="fmtDur(probe.duration)"></span></span>
+                                                    <span class="chip" x-show="probe.width"><i
+                                                            class="bi bi-aspect-ratio"></i><span
+                                                            x-text="probe.width+'×'+probe.height"></span></span>
+                                                    <span class="chip"><i class="bi bi-file-earmark"></i><span
+                                                            x-text="file.type || 'unknown'"></span></span>
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-soft"
+                                                @click.prevent.stop="file=null; probe={}"><i
+                                                    class="bi bi-x-lg me-1"></i>Remove</button>
+                                        </div>
+                                    </template>
+                                </label>
+                                <div class="mt-3">
+                                    <label class="form-label">Or server path / URL</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-hdd-network"></i></span>
+                                        <input class="form-control" placeholder="/srv/media/input/video.mp4"
+                                            x-model="inputPath" :disabled="!!file">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Output -->
+                        <div class="card-x">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-box-seam"></i></div>
+                                <div class="min-w-0">
+                                    <h3 class="hd-title">Output</h3>
+                                    <p class="hd-sub">Streams, container & file name</p>
+                                </div>
+                            </div>
+                            <div class="bd">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">Streams</label>
+                                        <div class="seg">
+                                            <input type="radio" id="m-av" value="av" x-model="s.mode"
+                                                @change="onModeChange()"><label for="m-av"><i
+                                                    class="bi bi-collection-play me-1"></i>Video + Audio</label>
+                                            <input type="radio" id="m-v" value="video" x-model="s.mode"
+                                                @change="onModeChange()"><label for="m-v"><i
+                                                    class="bi bi-camera-video me-1"></i>Video only</label>
+                                            <input type="radio" id="m-a" value="audio" x-model="s.mode"
+                                                @change="onModeChange()"><label for="m-a"><i
+                                                    class="bi bi-soundwave me-1"></i>Audio only</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label">Container</label>
+                                        <select class="form-select" x-model="s.container" @change="onContainerChange()">
+                                            <template x-for="c in containersFor" :key="c.v">
+                                                <option :value="c.v" :selected="c.v===s.container" x-text="c.l">
+                                                </option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-md-7">
+                                        <label class="form-label">File name</label>
+                                        <div class="input-group">
+                                            <input class="form-control" x-model="s.output" placeholder="output">
+                                            <span class="input-group-text fw-semibold" x-text="'.'+s.container"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Settings -->
+                        <div class="card-x">
+                            <div class="hd border-0 pb-0">
+                                <div class="tabs" role="tablist">
+                                    <template x-for="t in tabs" :key="t.id">
+                                        <button type="button" :class="{active: tab===t.id}" @click="tab=t.id"><i
+                                                class="bi" :class="t.i"></i><span x-text="t.l"></span></button>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="bd">
+
+                                <!-- VIDEO -->
+                                <div x-show="tab==='video'">
+                                    <div class="ok mb-3" x-show="!isVideoOn"><i
+                                            class="bi bi-info-circle"></i><span>Video is disabled in <b>Audio only</b>
+                                            mode.</span></div>
+                                    <div class="row g-3" x-show="isVideoOn">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label">Video codec</label>
+                                            <select class="form-select" x-model="s.vcodec" @change="onCodecChange()">
+                                                <template x-for="c in vcodecs" :key="c.v">
+                                                    <option :value="c.v" :selected="c.v===s.vcodec" x-text="c.l">
+                                                    </option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <label class="form-label">Resolution</label>
+                                            <select class="form-select" x-model="s.resolution"
+                                                :disabled="s.vcodec==='copy'">
+                                                <option value="source">Source</option>
+                                                <option value="2160">2160p · 4K</option>
+                                                <option value="1440">1440p</option>
+                                                <option value="1080">1080p</option>
+                                                <option value="720">720p</option>
+                                                <option value="480">480p</option>
+                                                <option value="360">360p</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <label class="form-label">Frame rate</label>
+                                            <select class="form-select" x-model="s.fps" :disabled="s.vcodec==='copy'">
+                                                <option value="source">Source</option>
+                                                <option>24</option>
+                                                <option>25</option>
+                                                <option>30</option>
+                                                <option>50</option>
+                                                <option>60</option>
+                                            </select>
+                                        </div>
+
+                                        <template x-if="s.vcodec==='prores_ks'">
+                                            <div class="col-12 col-md-6">
+                                                <label class="form-label">ProRes profile</label>
+                                                <select class="form-select" x-model="s.proresProfile">
+                                                    <option value="0">Proxy</option>
+                                                    <option value="1">LT</option>
+                                                    <option value="2">422 Standard</option>
+                                                    <option value="3">422 HQ</option>
+                                                    <option value="4">4444</option>
+                                                    <option value="5">4444 XQ</option>
+                                                </select>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="!['copy','prores_ks'].includes(s.vcodec)">
+                                            <div class="col-12">
+                                                <label class="form-label">Rate control</label>
+                                                <div class="seg mb-3" style="max-width:420px">
+                                                    <input type="radio" id="rc-crf" value="crf" x-model="s.rc"><label
+                                                        for="rc-crf">Constant quality</label>
+                                                    <input type="radio" id="rc-br" value="bitrate" x-model="s.rc"><label
+                                                        for="rc-br">Target bitrate</label>
+                                                </div>
+                                                <div x-show="s.rc==='crf'">
+                                                    <div
+                                                        class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                                                        <span class="small fw-semibold"
+                                                            x-text="(s.vcodec.includes('nvenc')?'CQ':'CRF')+' · '+crfHint"></span>
+                                                        <span class="value-pill" x-text="s.crf"></span>
+                                                    </div>
+                                                    <input type="range" class="form-range" min="0" :max="vmeta.max"
+                                                        x-model.number="s.crf">
+                                                    <div
+                                                        class="d-flex justify-content-between small text-body-secondary">
+                                                        <span>Best quality</span><span>Smallest file</span>
+                                                    </div>
+                                                </div>
+                                                <div x-show="s.rc==='bitrate'" class="row g-3 align-items-end">
+                                                    <div class="col-12 col-sm-6">
+                                                        <div class="input-group"><input type="number" min="100"
+                                                                step="100" class="form-control"
+                                                                x-model.number="s.vbitrate"><span
+                                                                class="input-group-text">kbps</span></div>
+                                                    </div>
+                                                    <div class="col-12 col-sm-6">
+                                                        <div class="form-check form-switch mb-2"><input
+                                                                class="form-check-input" type="checkbox" role="switch"
+                                                                id="maxr" x-model="s.maxrate"><label
+                                                                class="form-check-label small" for="maxr">Constrain
+                                                                peaks (maxrate/bufsize)</label></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="speedOptions.length">
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <label class="form-label">Speed preset</label>
+                                                <select class="form-select" x-model="s.speed">
+                                                    <template x-for="o in speedOptions" :key="o">
+                                                        <option :value="o" :selected="o===s.speed" x-text="o"></option>
+                                                    </template>
+                                                </select>
+                                                <div class="form-text" x-text="speedHint"></div>
+                                            </div>
+                                        </template>
+                                        <template x-if="['libx264','libx265'].includes(s.vcodec)">
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <label class="form-label">Tune</label>
+                                                <select class="form-select" x-model="s.tune">
+                                                    <option value="none">None</option>
+                                                    <option>film</option>
+                                                    <option>animation</option>
+                                                    <option>grain</option>
+                                                    <option>fastdecode</option>
+                                                    <option>zerolatency</option>
+                                                </select>
+                                            </div>
+                                        </template>
+                                        <template x-if="s.vcodec==='libx264'">
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <label class="form-label">Profile</label>
+                                                <select class="form-select" x-model="s.profile">
+                                                    <option>baseline</option>
+                                                    <option>main</option>
+                                                    <option>high</option>
+                                                </select>
+                                            </div>
+                                        </template>
+                                        <template x-if="!['copy','prores_ks'].includes(s.vcodec)">
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <label class="form-label">Pixel format</label>
+                                                <select class="form-select" x-model="s.pixfmt">
+                                                    <option value="yuv420p">yuv420p · 8-bit</option>
+                                                    <option value="yuv420p10le">yuv420p10le · 10-bit</option>
+                                                </select>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- AUDIO -->
+                                <div x-show="tab==='audio'" x-cloak>
+                                    <div class="ok mb-3" x-show="!isAudioOn"><i
+                                            class="bi bi-info-circle"></i><span>Audio is disabled in <b>Video only</b>
+                                            mode.</span></div>
+                                    <div class="row g-3" x-show="isAudioOn">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label">Audio codec</label>
+                                            <select class="form-select" x-model="s.acodec"
+                                                @change="if(s.acodec==='libopus') s.samplerate='48000'">
+                                                <template x-for="c in acodecs" :key="c.v">
+                                                    <option :value="c.v" :selected="c.v===s.acodec" x-text="c.l">
+                                                    </option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-md-6" x-show="ameta.br">
+                                            <label class="form-label">Bitrate</label>
+                                            <select class="form-select" x-model.number="s.abitrate">
+                                                <template x-for="b in [64,96,128,160,192,256,320]" :key="b">
+                                                    <option :value="b" :selected="b==s.abitrate" x-text="b+' kbps'">
+                                                    </option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div class="col-6" :class="ameta.br?'col-md-6':'col-md-3'"
+                                            x-show="s.acodec!=='copy'">
+                                            <label class="form-label">Sample rate</label>
+                                            <select class="form-select" x-model="s.samplerate">
+                                                <option value="22050">22.05 kHz</option>
+                                                <option value="44100">44.1 kHz</option>
+                                                <option value="48000">48 kHz</option>
+                                                <option value="96000">96 kHz</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6" :class="ameta.br?'col-md-6':'col-md-3'"
+                                            x-show="s.acodec!=='copy'">
+                                            <label class="form-label">Channels</label>
+                                            <select class="form-select" x-model="s.channels">
+                                                <option value="1">Mono</option>
+                                                <option value="2">Stereo</option>
+                                                <option value="6">5.1 Surround</option>
+                                            </select>
+                                        </div>
+                                        <template x-if="s.acodec!=='copy'">
+                                            <div class="col-12 col-md-6">
+                                                <label class="opt"><span class="form-switch"><input
+                                                            class="form-check-input" type="checkbox" role="switch"
+                                                            x-model="s.loudnorm"></span>
+                                                    <span><b>Loudness normalize</b><small>EBU R128 · -16 LUFS, ideal for
+                                                            podcasts & streaming</small></span></label>
+                                            </div>
+                                        </template>
+                                        <template x-if="s.acodec!=='copy'">
+                                            <div class="col-12 col-md-6">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="form-label mb-0">Volume gain</span><span
+                                                        class="value-pill"
+                                                        x-text="(s.volume>0?'+':'')+s.volume+' dB'"></span>
+                                                </div>
+                                                <input type="range" class="form-range" min="-20" max="20" step="1"
+                                                    x-model.number="s.volume">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- FILTERS -->
+                                <div x-show="tab==='filters'" x-cloak>
+                                    <div class="warn mb-3" x-show="s.vcodec==='copy' || !isVideoOn"><i
+                                            class="bi bi-exclamation-triangle"></i><span>Video filters need a video
+                                            encoder (not stream copy) and video enabled.</span></div>
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.deinterlace"></span><span><b>Deinterlace</b><small>yadif
+                                                        · removes combing from broadcast footage</small></span></label>
+                                        </div>
+                                        <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.denoise"></span><span><b>Denoise</b><small>hqdn3d ·
+                                                        smooths sensor noise & grain</small></span></label></div>
+                                        <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.grayscale"></span><span><b>Black &
+                                                        white</b><small>Desaturate the image
+                                                        completely</small></span></label></div>
+                                        <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.flip"></span><span><b>Mirror
+                                                        horizontally</b><small>hflip · flip
+                                                        left/right</small></span></label></div>
+                                        <div class="col-12">
+                                            <label class="form-label">Rotate</label>
+                                            <div class="seg">
+                                                <input type="radio" id="r0" value="none" x-model="s.rotate"><label
+                                                    for="r0">None</label>
+                                                <input type="radio" id="r1" value="cw" x-model="s.rotate"><label
+                                                    for="r1"><i class="bi bi-arrow-clockwise me-1"></i>90° CW</label>
+                                                <input type="radio" id="r2" value="ccw" x-model="s.rotate"><label
+                                                    for="r2"><i class="bi bi-arrow-counterclockwise me-1"></i>90°
+                                                    CCW</label>
+                                                <input type="radio" id="r3" value="180" x-model="s.rotate"><label
+                                                    for="r3">180°</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TRIM -->
+                                <div x-show="tab==='trim'" x-cloak>
+                                    <div class="row g-3">
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label">Start time</label>
+                                            <div class="input-group"><span class="input-group-text"><i
+                                                        class="bi bi-skip-start"></i></span><input class="form-control"
+                                                    placeholder="00:00:00 or 12.5" x-model="s.start"></div>
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label">Duration</label>
+                                            <div class="input-group"><span class="input-group-text"><i
+                                                        class="bi bi-hourglass"></i></span><input class="form-control"
+                                                    placeholder="00:00:30 or 30" x-model="s.duration"></div>
+                                        </div>
+                                        <div class="col-12 d-flex flex-wrap gap-2">
+                                            <button class="btn btn-sm btn-soft"
+                                                @click="s.start='';s.duration='15'">First 15s</button>
+                                            <button class="btn btn-sm btn-soft"
+                                                @click="s.start='';s.duration='60'">First 1 min</button>
+                                            <button class="btn btn-sm btn-soft"
+                                                @click="s.start='00:01:00';s.duration='30'">1:00 → 1:30</button>
+                                            <button class="btn btn-sm btn-soft" @click="s.start='';s.duration=''"><i
+                                                    class="bi bi-x-lg me-1"></i>Clear</button>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="ok"><i class="bi bi-lightbulb"></i><span>Input seeking
+                                                    (<code>-ss</code> before <code>-i</code>) is used for fast,
+                                                    frame-accurate cuts when re-encoding.</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ADVANCED -->
+                                <div x-show="tab==='advanced'" x-cloak>
+                                    <div class="row g-3">
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label">Hardware decoding</label>
+                                            <select class="form-select" x-model="s.hwaccel">
+                                                <option value="none">None (software)</option>
+                                                <option value="auto">Auto</option>
+                                                <option value="cuda">NVIDIA CUDA</option>
+                                                <option value="qsv">Intel Quick Sync</option>
+                                                <option value="vaapi">VAAPI</option>
+                                                <option value="videotoolbox">Apple VideoToolbox</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label">Threads <span
+                                                    class="text-body-secondary fw-normal">(0 = auto)</span></label>
+                                            <input type="number" min="0" max="64" class="form-control"
+                                                x-model.number="s.threads">
+                                        </div>
+                                        <div class="col-12 col-md-4"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.faststart"></span><span><b>Fast start</b><small>Web
+                                                        playback before full download</small></span></label></div>
+                                        <div class="col-12 col-md-4"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.stripMeta"></span><span><b>Strip
+                                                        metadata</b><small>Remove GPS, tags & device
+                                                        info</small></span></label></div>
+                                        <div class="col-12 col-md-4"><label class="opt"><span class="form-switch"><input
+                                                        class="form-check-input" type="checkbox" role="switch"
+                                                        x-model="s.overwrite"></span><span><b>Overwrite</b><small>Replace
+                                                        existing output (-y)</small></span></label></div>
+                                        <div class="col-12">
+                                            <label class="form-label">Custom arguments</label>
+                                            <textarea class="form-control font-monospace" rows="2"
+                                                placeholder="-g 48 -keyint_min 48 -sc_threshold 0"
+                                                x-model="s.custom"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right column -->
+                    <div class="col-12 col-xl-4">
+                        <div class="sticky-xl d-flex flex-column gap-3 gap-lg-4">
+                            <div class="card-x">
+                                <div class="hd">
+                                    <div class="term-dots"><i style="background:#ef4444"></i><i
+                                            style="background:#f59e0b"></i><i style="background:#10b981"></i></div>
+                                    <h3 class="hd-title ms-1">FFmpeg command</h3>
+                                    <div class="form-check form-switch ms-auto mb-0 small"><input
+                                            class="form-check-input" type="checkbox" role="switch" id="ml"
+                                            x-model="multiline"><label class="form-check-label"
+                                            for="ml">Multi-line</label></div>
+                                </div>
+                                <div class="bd">
+                                    <pre class="cmd" x-html="cmdHtml"></pre>
+                                    <div class="d-grid gap-2 mt-3 d-none d-xl-grid">
+                                        <button class="btn btn-grad py-2" @click="addToQueue()"><i
+                                                class="bi bi-play-fill me-1"></i>Start encode</button>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-2 flex-wrap">
+                                        <button class="btn btn-soft flex-fill" @click="copy(cmdText)"><i
+                                                class="bi bi-clipboard me-1"></i>Copy</button>
+                                        <button class="btn btn-soft flex-fill" @click="downloadScript()"><i
+                                                class="bi bi-download me-1"></i>.sh</button>
+                                        <button class="btn btn-soft flex-fill" @click="openSave()"><i
+                                                class="bi bi-bookmark-plus me-1"></i>Save</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-x">
+                                <div class="hd">
+                                    <div class="hd-ico"><i class="bi bi-clipboard-data"></i></div>
+                                    <h3 class="hd-title">Summary</h3>
+                                    <button class="btn btn-sm btn-link text-decoration-none ms-auto"
+                                        @click="resetSettings()"><i
+                                            class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                                </div>
+                                <div class="bd pt-2">
+                                    <div class="kv"><span>Input</span><span class="text-truncate"
+                                            x-text="inputName"></span></div>
+                                    <div class="kv"><span>Output</span><span x-text="outputName"></span></div>
+                                    <div class="kv"><span>Video</span><span
+                                            x-text="isVideoOn ? vmeta.short + (s.resolution!=='source' ? ' · '+s.resolution+'p' : '') : '—'"></span>
+                                    </div>
+                                    <div class="kv"><span>Audio</span><span
+                                            x-text="isAudioOn ? ameta.short + (ameta.br ? ' · '+s.abitrate+'k' : '') : '—'"></span>
+                                    </div>
+                                    <div class="kv"><span>Duration</span><span
+                                            x-text="effDuration ? fmtDur(effDuration) : '—'"></span></div>
+                                    <div class="kv"><span>Est. size</span><span x-text="estimate"></span></div>
+                                    <div class="d-flex flex-column gap-2 mt-3">
+                                        <template x-for="w in warnings" :key="w">
+                                            <div class="warn"><i class="bi bi-exclamation-triangle"></i><span
+                                                    x-text="w"></span></div>
+                                        </template>
+                                        <div class="ok" x-show="!warnings.length"><i
+                                                class="bi bi-check-circle"></i><span>Configuration looks
+                                                compatible.</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= QUEUE ================= -->
+            <section x-show="page==='queue'" x-cloak>
+                <div class="card-x">
+                    <div class="hd">
+                        <div class="seg flex-grow-1" style="max-width:560px">
+                            <template
+                                x-for="f in [{v:'all',l:'All'},{v:'active',l:'Active'},{v:'done',l:'Completed'},{v:'failed',l:'Failed'}]"
+                                :key="f.v">
+                                <span class="d-contents" style="display:contents">
+                                    <input type="radio" :id="'qf-'+f.v" :value="f.v" x-model="qFilter"><label
+                                        :for="'qf-'+f.v" x-text="f.l + ' (' + jobCount(f.v) + ')'"></label>
+                                </span>
+                            </template>
+                        </div>
+                        <div class="d-flex gap-2 ms-auto">
+                            <button class="btn btn-soft" @click="clearDone()"><i class="bi bi-trash3 me-1"></i><span
+                                    class="d-none d-sm-inline">Clear finished</span></button>
+                            <button class="btn btn-grad" @click="go('encoder')"><i class="bi bi-plus-lg me-1"></i><span
+                                    class="d-none d-sm-inline">New encode</span></button>
+                        </div>
+                    </div>
+
+                    <!-- Desktop table -->
+                    <div class="table-responsive d-none d-md-block">
+                        <table class="table table-x">
+                            <thead>
+                                <tr>
+                                    <th>File</th>
+                                    <th>Preset</th>
+                                    <th>Status</th>
+                                    <th style="min-width:200px">Progress</th>
+                                    <th>Speed</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="j in filteredJobs" :key="j.id">
+                                    <tr>
+                                        <td style="max-width:280px">
+                                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                                <div class="file-ico" style="width:36px;height:36px;font-size:1rem"><i
+                                                        class="bi"
+                                                        :class="isAudioFile(j.name)?'bi-music-note-beamed':'bi-film'"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="fw-semibold text-truncate" x-text="j.name"></div>
+                                                    <div class="small text-body-secondary text-truncate"
+                                                        x-text="'→ '+j.output"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="chip" x-text="j.preset"></span></td>
+                                        <td><span class="status" :class="statusMeta(j.status).c"><i class="bi"
+                                                    :class="[statusMeta(j.status).i, j.status==='running'?'spin':'']"></i><span
+                                                    x-text="statusMeta(j.status).l"></span></span></td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="prog flex-grow-1" :class="j.status"><span
+                                                        :style="`width:${j.progress}%`"></span></div><small
+                                                    class="fw-semibold" x-text="Math.floor(j.progress)+'%'"></small>
+                                            </div>
+                                            <div class="small text-body-secondary mt-1"
+                                                x-text="j.status==='running' ? 'ETA '+eta(j) : (j.error || '')"></div>
+                                        </td>
+                                        <td class="small"><span
+                                                x-text="j.status==='running' ? j.speed+' · '+j.fps+' fps' : '—'"></span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <button class="act" title="Command" @click="modal={type:'cmd', job:j}"><i
+                                                    class="bi bi-terminal"></i></button>
+                                            <button class="act"
+                                                x-show="['running','paused','queued'].includes(j.status)"
+                                                :title="j.status==='running'?'Pause':'Resume'"
+                                                @click="togglePause(j)"><i class="bi"
+                                                    :class="j.status==='running'?'bi-pause-fill':'bi-play-fill'"></i></button>
+                                            <button class="act" x-show="['failed','canceled','done'].includes(j.status)"
+                                                title="Retry" @click="retry(j)"><i
+                                                    class="bi bi-arrow-repeat"></i></button>
+                                            <button class="act danger"
+                                                :title="['running','queued','paused'].includes(j.status)?'Cancel':'Remove'"
+                                                @click="cancelOrRemove(j)"><i class="bi"
+                                                    :class="['running','queued','paused'].includes(j.status)?'bi-stop-fill':'bi-trash3'"></i></button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile cards -->
+                    <div class="d-md-none">
+                        <template x-for="j in filteredJobs" :key="j.id">
+                            <div class="job-card">
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="file-ico" style="width:40px;height:40px;font-size:1.1rem"><i class="bi"
+                                            :class="isAudioFile(j.name)?'bi-music-note-beamed':'bi-film'"></i></div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-semibold text-truncate" x-text="j.name"></div>
+                                        <div class="small text-body-secondary text-truncate"
+                                            x-text="j.preset+' → '+j.output"></div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mt-3">
+                                    <div class="prog flex-grow-1" :class="j.status"><span
+                                            :style="`width:${j.progress}%`"></span></div><small class="fw-semibold"
+                                        x-text="Math.floor(j.progress)+'%'"></small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+                                    <span class="status" :class="statusMeta(j.status).c"><i class="bi"
+                                            :class="[statusMeta(j.status).i, j.status==='running'?'spin':'']"></i><span
+                                            x-text="statusMeta(j.status).l"></span></span>
+                                    <small class="text-body-secondary"
+                                        x-text="j.status==='running' ? 'ETA '+eta(j)+' · '+j.speed : (j.error||'')"></small>
+                                    <div class="ms-auto d-flex gap-1">
+                                        <button class="act" @click="modal={type:'cmd', job:j}"><i
+                                                class="bi bi-terminal"></i></button>
+                                        <button class="act" x-show="['running','paused','queued'].includes(j.status)"
+                                            @click="togglePause(j)"><i class="bi"
+                                                :class="j.status==='running'?'bi-pause-fill':'bi-play-fill'"></i></button>
+                                        <button class="act" x-show="['failed','canceled','done'].includes(j.status)"
+                                            @click="retry(j)"><i class="bi bi-arrow-repeat"></i></button>
+                                        <button class="act danger" @click="cancelOrRemove(j)"><i class="bi"
+                                                :class="['running','queued','paused'].includes(j.status)?'bi-stop-fill':'bi-trash3'"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="p-5 text-center text-body-secondary" x-show="!filteredJobs.length">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>No jobs here yet.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PRESETS ================= -->
+            <section x-show="page==='presets'" x-cloak>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <p class="text-body-secondary mb-0 me-auto small">One-click encoding profiles. Apply one, then
+                        fine-tune in the encoder.</p>
+                    <button class="btn btn-grad" @click="go('encoder')"><i class="bi bi-sliders me-1"></i>Open
+                        encoder</button>
+                </div>
+                <div class="row g-3 g-lg-4">
+                    <template x-for="p in allPresets" :key="p.id">
+                        <div class="col-12 col-sm-6 col-xl-4 col-xxl-3">
+                            <div class="card-x preset">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="preset-ico"><i class="bi" :class="p.icon"></i></div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-bold" x-text="p.name"></div>
+                                        <div class="small text-body-secondary" x-text="p.desc"></div>
+                                    </div>
+                                    <button class="act danger" x-show="p.custom" @click="deletePreset(p)"
+                                        title="Delete"><i class="bi bi-trash3"></i></button>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1"><template x-for="t in p.tags" :key="t"><span
+                                            class="chip" x-text="t"></span></template></div>
+                                <button class="btn btn-soft mt-auto" @click="applyPreset(p)"><i
+                                        class="bi bi-magic me-1"></i>Use preset</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- ================= SETTINGS ================= -->
+            <section x-show="page==='settings'" x-cloak>
+                <div class="row g-3 g-lg-4">
+                    <div class="col-12 col-xl-7">
+                        <div class="card-x">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-gear"></i></div>
+                                <div>
+                                    <h3 class="hd-title">Encoder settings</h3>
+                                    <p class="hd-sub">Saved automatically to this browser</p>
+                                </div>
+                            </div>
+                            <div class="bd">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6"><label class="form-label">FFmpeg binary</label><input
+                                            class="form-control font-monospace" x-model="cfg.ffmpegPath"></div>
+                                    <div class="col-12 col-md-6"><label class="form-label">Output
+                                            directory</label><input class="form-control font-monospace"
+                                            x-model="cfg.outDir"></div>
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-between align-items-center mb-1"><span
+                                                class="form-label mb-0">Parallel jobs</span><span class="value-pill"
+                                                x-text="cfg.parallel"></span></div>
+                                        <input type="range" class="form-range" min="1" max="6"
+                                            x-model.number="cfg.parallel">
+                                    </div>
+                                    <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                    class="form-check-input" type="checkbox" role="switch"
+                                                    x-model="cfg.notify"></span><span><b>Completion
+                                                    alerts</b><small>Show a toast when an encode
+                                                    finishes</small></span></label></div>
+                                    <div class="col-12 col-md-6"><label class="opt"><span class="form-switch"><input
+                                                    class="form-check-input" type="checkbox" role="switch"
+                                                    x-model="dark"></span><span><b>Dark mode</b><small>Easier on the
+                                                    eyes in edit suites</small></span></label></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="card-x">
+                            <div class="hd">
+                                <div class="hd-ico"><i class="bi bi-cpu"></i></div>
+                                <div>
+                                    <h3 class="hd-title">Detected encoders</h3>
+                                    <p class="hd-sub">ffmpeg -encoders</p>
+                                </div>
+                            </div>
+                            <div class="bd d-flex flex-wrap gap-2">
+                                <template
+                                    x-for="e in ['libx264','libx265','libsvtav1','libvpx-vp9','h264_nvenc','hevc_nvenc','prores_ks','aac','libopus','libmp3lame','flac','ac3']"
+                                    :key="e">
+                                    <span class="chip"><i class="bi bi-check-circle-fill text-success"></i><span
+                                            x-text="e"></span></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="foot">© <span x-text="new Date().getFullYear()"></span> Encodra · Powered by FFmpeg</footer>
+        </main>
+    </div>
+
+    <!-- Mobile sticky action bar -->
+    <div class="mobile-bar" x-show="page==='encoder'" x-cloak>
+        <button class="btn btn-soft" @click="copy(cmdText)"><i class="bi bi-clipboard me-1"></i>Copy</button>
+        <button class="btn btn-grad" @click="addToQueue()"><i class="bi bi-play-fill me-1"></i>Start encode</button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-x" x-show="modal" x-transition.opacity @keydown.escape.window="modal=null"
+        @click.self="modal=null" x-cloak>
+        <div class="box" x-show="modal" x-transition>
+            <template x-if="modal && modal.type==='cmd'">
+                <div>
+                    <div class="d-flex align-items-center gap-2 p-3 border-bottom">
+                        <div class="hd-ico"><i class="bi bi-terminal"></i></div>
+                        <div class="min-w-0"><b class="d-block text-truncate" x-text="modal.job.name"></b><small
+                                class="text-body-secondary" x-text="modal.job.preset"></small></div><button
+                            class="btn btn-sm btn-soft ms-auto" @click="modal=null"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="p-3">
+                        <pre class="cmd" x-text="modal.job.cmd"></pre>
+                        <button class="btn btn-grad w-100 mt-3" @click="copy(modal.job.cmd)"><i
+                                class="bi bi-clipboard me-1"></i>Copy command</button>
+                    </div>
+                </div>
+            </template>
+            <template x-if="modal && modal.type==='save'">
+                <div>
+                    <div class="d-flex align-items-center gap-2 p-3 border-bottom">
+                        <div class="hd-ico"><i class="bi bi-bookmark-plus"></i></div><b>Save as preset</b><button
+                            class="btn btn-sm btn-soft ms-auto" @click="modal=null"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="p-3">
+                        <label class="form-label">Preset name</label>
+                        <input class="form-control" x-model="presetName" @keydown.enter="savePreset()"
+                            x-init="$nextTick(()=>$el.focus())">
+                        <div class="d-flex gap-2 mt-3"><button class="btn btn-soft flex-fill"
+                                @click="modal=null">Cancel</button><button class="btn btn-grad flex-fill"
+                                @click="savePreset()">Save preset</button></div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toasts" :class="{lift: page==='encoder'}">
+        <template x-for="t in toasts" :key="t.id">
+            <div class="toast-x" x-transition>
+                <div class="ti" :style="`background:${t.bg};color:${t.fg}`"><i class="bi" :class="t.icon"></i></div>
+                <div class="min-w-0 flex-grow-1">
+                    <div class="fw-semibold small" x-text="t.title"></div>
+                    <div class="small text-body-secondary text-truncate" x-text="t.msg"></div>
+                </div>
+                <button class="btn btn-sm p-0 text-body-secondary" @click="toasts=toasts.filter(x=>x.id!==t.id)"><i
+                        class="bi bi-x-lg"></i></button>
+            </div>
+        </template>
+    </div>
+
+    <script>
+        function defaults() {
+            return {
+                mode: 'av', container: 'mp4', output: 'output',
+                vcodec: 'libx264', rc: 'crf', crf: 23, vbitrate: 5000, maxrate: true, speed: 'medium', tune: 'none', profile: 'high', pixfmt: 'yuv420p', proresProfile: '3',
+                resolution: 'source', fps: 'source', deinterlace: false, denoise: false, grayscale: false, flip: false, rotate: 'none',
+                acodec: 'aac', abitrate: 192, samplerate: '48000', channels: '2', loudnorm: false, volume: 0,
+                start: '', duration: '', hwaccel: 'none', threads: 0, faststart: true, stripMeta: false, overwrite: true, custom: ''
+            }
+        }
+
+        function app() {
+            return {
+                page: 'encoder', sidebar: false, notif: false, search: '',
+                dark: document.documentElement.getAttribute('data-bs-theme') === 'dark',
+                tab: 'video', multiline: true, file: null, inputPath: '', probe: {}, dragging: false,
+                s: defaults(), presetLabel: 'Custom', qFilter: 'all', toasts: [], modal: null, presetName: '',
+                cfg: Object.assign({ ffmpegPath: '/usr/bin/ffmpeg', outDir: '/srv/media/output', parallel: 2, notify: true }, JSON.parse(localStorage.getItem('encodra-cfg') || '{}')),
+                customPresets: JSON.parse(localStorage.getItem('encodra-presets') || '[]'),
+                metrics: { cpu: 64, gpu: 48, ram: 41, disk: 71 },
+                notes: [{ id: 1, icon: 'bi-check-circle', title: 'Encode finished', msg: 'drone_reel_raw.webm (VP9)' }, { id: 2, icon: 'bi-x-octagon', title: 'Encode failed', msg: 'webinar_recording.mkv — invalid data' }],
+
+                nav: [{ id: 'dashboard', icon: 'bi-grid-1x2', label: 'Dashboard' }, { id: 'encoder', icon: 'bi-sliders', label: 'New Encode' }, { id: 'queue', icon: 'bi-list-task', label: 'Job Queue' }, { id: 'presets', icon: 'bi-collection', label: 'Presets' }, { id: 'settings', icon: 'bi-gear', label: 'Settings' }],
+                tabs: [{ id: 'video', l: 'Video', i: 'bi-camera-reels' }, { id: 'audio', l: 'Audio', i: 'bi-soundwave' }, { id: 'filters', l: 'Filters', i: 'bi-magic' }, { id: 'trim', l: 'Trim', i: 'bi-scissors' }, { id: 'advanced', l: 'Advanced', i: 'bi-terminal' }],
+                vcodecs: [
+                    { v: 'libx264', l: 'H.264 / AVC (libx264)', short: 'H.264', max: 51, crf: 23, speed: 'medium' },
+                    { v: 'libx265', l: 'H.265 / HEVC (libx265)', short: 'HEVC', max: 51, crf: 28, speed: 'medium' },
+                    { v: 'libvpx-vp9', l: 'VP9 (libvpx)', short: 'VP9', max: 63, crf: 31, speed: '2' },
+                    { v: 'libsvtav1', l: 'AV1 (SVT-AV1)', short: 'AV1', max: 63, crf: 35, speed: '8' },
+                    { v: 'h264_nvenc', l: 'H.264 · NVIDIA NVENC (GPU)', short: 'H.264 NVENC', max: 51, crf: 23, speed: 'p5' },
+                    { v: 'hevc_nvenc', l: 'HEVC · NVIDIA NVENC (GPU)', short: 'HEVC NVENC', max: 51, crf: 25, speed: 'p5' },
+                    { v: 'prores_ks', l: 'Apple ProRes (prores_ks)', short: 'ProRes', max: 0 },
+                    { v: 'copy', l: 'Stream copy (no re-encode)', short: 'Copy', max: 0 }],
+                acodecs: [
+                    { v: 'aac', l: 'AAC', short: 'AAC', br: true }, { v: 'libopus', l: 'Opus', short: 'Opus', br: true }, { v: 'libmp3lame', l: 'MP3 (LAME)', short: 'MP3', br: true },
+                    { v: 'ac3', l: 'Dolby Digital AC-3', short: 'AC-3', br: true }, { v: 'libvorbis', l: 'Vorbis', short: 'Vorbis', br: true },
+                    { v: 'flac', l: 'FLAC (lossless)', short: 'FLAC', br: false }, { v: 'pcm_s16le', l: 'PCM 16-bit (WAV)', short: 'PCM', br: false }, { v: 'copy', l: 'Stream copy', short: 'Copy', br: false }],
+                containers: [
+                    { v: 'mp4', l: 'MP4 — universal', t: 'video' }, { v: 'mkv', l: 'MKV — Matroska', t: 'video' }, { v: 'webm', l: 'WebM — web', t: 'video' }, { v: 'mov', l: 'MOV — QuickTime', t: 'video' },
+                    { v: 'mp3', l: 'MP3', t: 'audio' }, { v: 'm4a', l: 'M4A (AAC)', t: 'audio' }, { v: 'flac', l: 'FLAC', t: 'audio' }, { v: 'wav', l: 'WAV', t: 'audio' }, { v: 'ogg', l: 'OGG (Opus)', t: 'audio' }],
+                presets: [
+                    { id: 'web1080', name: 'Web 1080p', desc: 'H.264 + AAC with fast start. Plays everywhere.', icon: 'bi-globe2', tags: ['MP4', 'H.264', 'CRF 22'], s: { container: 'mp4', vcodec: 'libx264', crf: 22, speed: 'medium', resolution: '1080', acodec: 'aac', abitrate: 160 } },
+                    { id: 'hevc4k', name: '4K HEVC Archive', desc: '10-bit H.265, slow preset for best compression.', icon: 'bi-badge-4k', tags: ['MKV', 'HEVC', '10-bit'], s: { container: 'mkv', vcodec: 'libx265', crf: 20, speed: 'slow', resolution: '2160', pixfmt: 'yuv420p10le', acodec: 'libopus', abitrate: 192 } },
+                    { id: 'webm', name: 'WebM VP9', desc: 'Royalty-free web video with Opus audio.', icon: 'bi-browser-chrome', tags: ['WebM', 'VP9', 'Opus'], s: { container: 'webm', vcodec: 'libvpx-vp9', crf: 31, speed: '2', acodec: 'libopus', abitrate: 128, faststart: false } },
+                    { id: 'av1', name: 'AV1 Streaming', desc: 'Next-gen SVT-AV1 for maximum efficiency.', icon: 'bi-stars', tags: ['MP4', 'AV1', 'Opus'], s: { container: 'mp4', vcodec: 'libsvtav1', crf: 32, speed: '8', resolution: '1080', acodec: 'libopus', abitrate: 128 } },
+                    { id: 'mobile', name: 'Mobile 720p', desc: 'Small files for messaging & low bandwidth.', icon: 'bi-phone', tags: ['MP4', '720p', '30 fps'], s: { container: 'mp4', vcodec: 'libx264', crf: 26, speed: 'fast', resolution: '720', fps: '30', acodec: 'aac', abitrate: 96, profile: 'main' } },
+                    { id: 'nvenc', name: 'GPU Fast (NVENC)', desc: 'Hardware-accelerated H.264 on NVIDIA GPUs.', icon: 'bi-gpu-card', tags: ['NVENC', 'CUDA', 'Fast'], s: { container: 'mp4', vcodec: 'h264_nvenc', hwaccel: 'cuda', crf: 23, speed: 'p5', acodec: 'aac', abitrate: 192 } },
+                    { id: 'prores', name: 'ProRes 422 HQ', desc: 'Edit-friendly intermediate for NLEs.', icon: 'bi-film', tags: ['MOV', 'ProRes', 'PCM'], s: { container: 'mov', vcodec: 'prores_ks', proresProfile: '3', acodec: 'pcm_s16le' } },
+                    { id: 'podcast', name: 'Podcast MP3', desc: 'Loudness-normalized mono voice at 96 kbps.', icon: 'bi-mic', tags: ['MP3', 'Mono', '-16 LUFS'], s: { mode: 'audio', container: 'mp3', acodec: 'libmp3lame', abitrate: 96, channels: '1', samplerate: '44100', loudnorm: true } },
+                    { id: 'flac', name: 'Lossless FLAC', desc: 'Bit-perfect audio extraction.', icon: 'bi-music-note-beamed', tags: ['FLAC', 'Lossless'], s: { mode: 'audio', container: 'flac', acodec: 'flac' } }],
+                week: [{ d: 'Mon', v: 38 }, { d: 'Tue', v: 52 }, { d: 'Wed', v: 44 }, { d: 'Thu', v: 67 }, { d: 'Fri', v: 59 }, { d: 'Sat', v: 23 }, { d: 'Sun', v: 31 }],
+                codecUse: [{ n: 'H.264', p: 46, c: '#5b5bf7' }, { n: 'HEVC', p: 24, c: '#8b5cf6' }, { n: 'AV1', p: 14, c: '#22c3ee' }, { n: 'VP9', p: 9, c: '#f59e0b' }, { n: 'Audio only', p: 7, c: '#10b981' }],
+                jobs: [
+                    { id: 1, name: 'keynote_2024_master.mov', output: 'keynote_2024_master_web.mp4', preset: 'Web 1080p', status: 'running', progress: 62, fps: 142, speed: '2.31x', cmd: 'ffmpeg -hide_banner -y -i keynote_2024_master.mov -c:v libx264 -preset medium -crf 22 -vf "scale=-2:1080" -c:a aac -b:a 160k keynote_2024_master_web.mp4' },
+                    { id: 2, name: 'product_teaser_4k.mp4', output: 'product_teaser_4k.mkv', preset: '4K HEVC Archive', status: 'running', progress: 18, fps: 38, speed: '0.62x', cmd: 'ffmpeg -hide_banner -y -i product_teaser_4k.mp4 -c:v libx265 -preset slow -crf 20 -pix_fmt yuv420p10le -c:a libopus -b:a 192k product_teaser_4k.mkv' },
+                    { id: 3, name: 'interview_ep12.wav', output: 'interview_ep12.mp3', preset: 'Podcast MP3', status: 'queued', progress: 0, fps: 0, speed: '—', cmd: 'ffmpeg -hide_banner -y -i interview_ep12.wav -vn -c:a libmp3lame -b:a 96k -ar 44100 -ac 1 -af "loudnorm=I=-16:TP=-1.5:LRA=11" interview_ep12.mp3' },
+                    { id: 4, name: 'drone_reel_raw.mp4', output: 'drone_reel_raw.webm', preset: 'WebM VP9', status: 'done', progress: 100, fps: 0, speed: '—', cmd: 'ffmpeg -hide_banner -y -i drone_reel_raw.mp4 -c:v libvpx-vp9 -deadline good -cpu-used 2 -crf 31 -b:v 0 -c:a libopus -b:a 128k drone_reel_raw.webm' },
+                    { id: 5, name: 'webinar_recording.mkv', output: 'webinar_recording.mp4', preset: 'Mobile 720p', status: 'failed', progress: 41, fps: 0, speed: '—', error: 'Invalid data found when processing input', cmd: 'ffmpeg -hide_banner -y -i webinar_recording.mkv -c:v libx264 -preset fast -crf 26 -vf "scale=-2:720" -r 30 -c:a aac -b:a 96k webinar_recording.mp4' }],
+
+                init() {
+                    this.$watch('dark', v => { const t = v ? 'dark' : 'light'; document.documentElement.setAttribute('data-bs-theme', t); localStorage.setItem('encodra-theme', t); });
+                    this.$watch('cfg', v => localStorage.setItem('encodra-cfg', JSON.stringify(v)));
+                    window.matchMedia('(min-width: 992px)').addEventListener('change', e => { if (e.matches) this.sidebar = false; });
+                    setInterval(() => this.tick(), 700);
+                },
+
+                /* ---------- navigation & helpers ---------- */
+                get pageTitle() { return (this.nav.find(n => n.id === this.page) || {}).label },
+                go(p) { this.page = p; this.sidebar = false; this.notif = false; window.scrollTo({ top: 0, behavior: 'smooth' }); },
+                count(st) { return this.jobs.filter(j => j.status === st).length },
+                get activeCount() { return this.jobs.filter(j => ['running', 'queued', 'paused'].includes(j.status)).length },
+                get maxWeek() { return Math.max(...this.week.map(d => d.v)) * 1.1 },
+                get stats() {
+                    return [
+                        { l: 'Active encodes', v: this.count('running'), i: 'bi-cpu', c: '#5b5bf7', t: '12% vs last week', up: true },
+                        { l: 'In queue', v: this.count('queued') + this.count('paused'), i: 'bi-hourglass-split', c: '#8b5cf6', t: '3 less than yesterday', up: true },
+                        { l: 'Completed', v: 128 + this.count('done'), i: 'bi-check2-circle', c: '#10b981', t: '24% this month', up: true },
+                        { l: 'Space saved', v: '184 GB', i: 'bi-hdd-stack', c: '#f59e0b', t: 'Avg 61% smaller', up: true }]
+                },
+                isAudioFile(n) { return /\.(mp3|wav|flac|m4a|aac|ogg|opus)$/i.test(n) },
+                fmtBytes(b) { if (!b) return '0 B'; const u = ['B', 'KB', 'MB', 'GB', 'TB']; const i = Math.floor(Math.log(b) / Math.log(1024)); return (b / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + u[i] },
+                fmtDur(sec) { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0') },
+                parseT(t) { if (!t) return 0; t = String(t).trim(); if (t.includes(':')) return t.split(':').reverse().reduce((a, v, i) => a + (parseFloat(v) || 0) * Math.pow(60, i), 0); return parseFloat(t) || 0 },
+
+                /* ---------- source ---------- */
+                pick(f) {
+                    if (!f) return;
+                    this.file = f; this.probe = {};
+                    this.s.output = f.name.replace(/\.[^.]+$/, '') + '_encoded';
+                    const isA = f.type.startsWith('audio');
+                    const el = document.createElement(isA ? 'audio' : 'video');
+                    const url = URL.createObjectURL(f);
+                    el.preload = 'metadata';
+                    el.onloadedmetadata = () => { this.probe = { duration: el.duration, width: el.videoWidth || null, height: el.videoHeight || null }; URL.revokeObjectURL(url); };
+                    el.onerror = () => URL.revokeObjectURL(url);
+                    el.src = url;
+                    if (isA && this.s.mode !== 'audio') { this.s.mode = 'audio'; this.onModeChange(); }
+                    this.toast('Source loaded', f.name, 'info');
+                },
+
+                /* ---------- settings logic ---------- */
+                get vmeta() { return this.vcodecs.find(c => c.v === this.s.vcodec) || {} },
+                get ameta() { return this.acodecs.find(c => c.v === this.s.acodec) || {} },
+                get isVideoOn() { return this.s.mode !== 'audio' },
+                get isAudioOn() { return this.s.mode !== 'video' },
+                get containersFor() { return this.containers.filter(c => this.s.mode === 'audio' ? c.t === 'audio' : c.t === 'video') },
+                get speedOptions() {
+                    const v = this.s.vcodec;
+                    if (v === 'libx264' || v === 'libx265') return ['ultrafast', 'superfast', 'veryfast', 'faster', 'fast', 'medium', 'slow', 'slower', 'veryslow'];
+                    if (v.includes('nvenc')) return ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
+                    if (v === 'libsvtav1') return Array.from({ length: 14 }, (_, i) => String(i));
+                    if (v === 'libvpx-vp9') return ['0', '1', '2', '3', '4', '5'];
+                    return [];
+                },
+                get speedHint() { const v = this.s.vcodec; if (v.includes('nvenc')) return 'p1 fastest → p7 best quality'; if (v === 'libsvtav1' || v === 'libvpx-vp9') return 'Lower = slower & smaller'; return 'Slower = smaller file, same quality'; },
+                get crfHint() { const r = this.s.crf / (this.vmeta.max || 51); return r < .3 ? 'Visually lossless' : r < .45 ? 'High quality' : r < .6 ? 'Balanced' : r < .75 ? 'Compact' : 'Low quality'; },
+                onCodecChange() { const m = this.vmeta; if (m.crf != null) this.s.crf = m.crf; if (m.speed) this.s.speed = m.speed; if (this.s.vcodec === 'h264_nvenc') this.s.pixfmt = 'yuv420p'; },
+                onModeChange() { if (!this.containersFor.find(c => c.v === this.s.container)) this.s.container = this.containersFor[0].v; this.onContainerChange(); },
+                onContainerChange() {
+                    const ct = this.s.container, s = this.s;
+                    if (ct === 'webm') { if (!['libvpx-vp9', 'libsvtav1'].includes(s.vcodec)) { s.vcodec = 'libvpx-vp9'; this.onCodecChange(); } if (!['libopus', 'libvorbis'].includes(s.acodec)) s.acodec = 'libopus'; }
+                    const audioMap = { mp3: 'libmp3lame', flac: 'flac', wav: 'pcm_s16le', m4a: 'aac', ogg: 'libopus' };
+                    if (audioMap[ct]) s.acodec = audioMap[ct];
+                    if (ct === 'mov' && s.vcodec === 'prores_ks' && s.acodec === 'aac') s.acodec = 'pcm_s16le';
+                    if (s.acodec === 'libopus') s.samplerate = '48000';
+                },
+
+                /* ---------- command builder ---------- */
+                q(x) { return /[\s"'&()]/.test(x) ? `"${x.replace(/"/g, '\\"')}"` : x },
+                get inputName() { return this.file ? this.file.name : (this.inputPath.trim() || 'input.mp4') },
+                get outputName() { return (this.s.output.trim() || 'output') + '.' + this.s.container },
+                get vfChain() {
+                    const s = this.s, f = [];
+                    if (s.deinterlace) f.push('yadif');
+                    if (s.denoise) f.push('hqdn3d');
+                    if (s.resolution !== 'source') f.push(`scale=-2:${s.resolution}`);
+                    if (s.rotate === 'cw') f.push('transpose=1'); else if (s.rotate === 'ccw') f.push('transpose=2'); else if (s.rotate === '180') f.push('hflip,vflip');
+                    if (s.flip) f.push('hflip');
+                    if (s.grayscale) f.push('hue=s=0');
+                    return f.join(',');
+                },
+                get afChain() { const s = this.s, f = []; if (s.loudnorm) f.push('loudnorm=I=-16:TP=-1.5:LRA=11'); if (+s.volume !== 0) f.push(`volume=${s.volume}dB`); return f.join(','); },
+                get lines() {
+                    const s = this.s, L = [];
+                    const j = (...p) => p.flat(Infinity).filter(x => x !== '' && x != null && x !== false).join(' ');
+                    L.push(j('ffmpeg', '-hide_banner', s.overwrite && '-y', s.hwaccel !== 'none' && ['-hwaccel', s.hwaccel]));
+                    L.push(j(s.start && ['-ss', s.start], '-i', this.q(this.inputName), s.duration && ['-t', s.duration]));
+                    if (this.isVideoOn) {
+                        const v = s.vcodec;
+                        if (v === 'copy') L.push('-c:v copy');
+                        else if (v === 'prores_ks') L.push(j('-c:v prores_ks -profile:v', s.proresProfile, '-pix_fmt', +s.proresProfile >= 4 ? 'yuva444p10le' : 'yuv422p10le'));
+                        else {
+                            const rc = s.rc === 'crf'
+                                ? (v.includes('nvenc') ? ['-rc', 'vbr', '-cq', s.crf, '-b:v', '0'] : ['-crf', s.crf, v === 'libvpx-vp9' && ['-b:v', '0']])
+                                : ['-b:v', s.vbitrate + 'k', s.maxrate && ['-maxrate', Math.round(s.vbitrate * 1.5) + 'k', '-bufsize', (s.vbitrate * 2) + 'k']];
+                            const sp = v === 'libvpx-vp9' ? ['-deadline', 'good', '-cpu-used', s.speed] : ['-preset', s.speed];
+                            L.push(j('-c:v', v, sp, rc));
+                            const tenBit = s.pixfmt.includes('10');
+                            L.push(j(['libx264', 'libx265'].includes(v) && s.tune !== 'none' && ['-tune', s.tune], v === 'libx264' && ['-profile:v', tenBit ? 'high10' : s.profile], '-pix_fmt', s.pixfmt));
+                        }
+                        if (v !== 'copy') { const vf = this.vfChain; const extra = j(vf && ['-vf', `"${vf}"`], s.fps !== 'source' && ['-r', s.fps]); if (extra) L.push(extra); }
+                    } else L.push('-vn');
+                    if (this.isAudioOn) {
+                        const a = s.acodec;
+                        if (a === 'copy') L.push('-c:a copy');
+                        else {
+                            L.push(j('-c:a', a, this.ameta.br && ['-b:a', s.abitrate + 'k'], '-ar', s.samplerate, '-ac', s.channels));
+                            const af = this.afChain; if (af) L.push(j('-af', `"${af}"`));
+                        }
+                    } else L.push('-an');
+                    const misc = j(s.faststart && ['mp4', 'mov', 'm4a'].includes(s.container) && ['-movflags', '+faststart'], s.stripMeta && ['-map_metadata', '-1'], +s.threads > 0 && ['-threads', s.threads]);
+                    if (misc) L.push(misc);
+                    if (s.custom.trim()) L.push(s.custom.trim().replace(/\s+/g, ' '));
+                    L.push(this.q(this.outputName));
+                    return L.filter(Boolean);
+                },
+                esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') },
+                hl(line) {
+                    return line.replace(/("[^"]*"|\S+)/g, tok => {
+                        const e = this.esc(tok);
+                        if (tok === 'ffmpeg') return `<span class="c">${e}</span>`;
+                        if (tok.startsWith('"')) return `<span class="s">${e}</span>`;
+                        if (/^-[a-zA-Z]/.test(tok)) return `<span class="f">${e}</span>`;
+                        return `<span class="v">${e}</span>`;
+                    })
+                },
+                get cmdHtml() { const ls = this.lines.map(l => this.hl(l)); return this.multiline ? ls.join(' <span class="bs">\\</span>\n  ') : ls.join(' ') },
+                get cmdText() { return this.multiline ? this.lines.join(' \\\n  ') : this.lines.join(' ') },
+
+                get effDuration() { const st = this.parseT(this.s.start), du = this.parseT(this.s.duration); if (du) return du; if (this.probe.duration && isFinite(this.probe.duration)) return Math.max(0, this.probe.duration - st); return 0; },
+                get estimate() {
+                    const d = this.effDuration, s = this.s; if (!d) return 'Load a source';
+                    let kb = 0;
+                    if (this.isVideoOn) { if (['copy', 'prores_ks'].includes(s.vcodec) || s.rc === 'crf') return 'Quality-based (varies)'; kb += +s.vbitrate; }
+                    if (this.isAudioOn) {
+                        if (this.ameta.br) kb += +s.abitrate;
+                        else if (s.acodec === 'pcm_s16le') kb += (+s.samplerate * 16 * (+s.channels)) / 1000;
+                        else if (s.acodec === 'flac') kb += (+s.samplerate * 16 * (+s.channels)) / 1000 * 0.6;
+                        else return 'Varies';
+                    }
+                    const mb = kb * d / 8 / 1024; return '≈ ' + (mb > 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB');
+                },
+                get warnings() {
+                    const s = this.s, w = [], ct = s.container, v = s.vcodec, a = s.acodec;
+                    if (ct === 'webm' && this.isVideoOn && !['libvpx-vp9', 'libsvtav1', 'copy'].includes(v)) w.push('WebM supports only VP9 or AV1 video.');
+                    if (ct === 'webm' && this.isAudioOn && !['libopus', 'libvorbis', 'copy'].includes(a)) w.push('WebM supports only Opus or Vorbis audio.');
+                    if (ct === 'mp3' && a !== 'libmp3lame') w.push('MP3 container requires the MP3 (LAME) codec.');
+                    if (ct === 'flac' && a !== 'flac') w.push('FLAC container requires the FLAC codec.');
+                    if (ct === 'm4a' && !['aac', 'copy'].includes(a)) w.push('M4A expects AAC audio.');
+                    if (ct === 'ogg' && !['libopus', 'libvorbis', 'flac'].includes(a)) w.push('OGG expects Opus or Vorbis audio.');
+                    if (ct === 'mp4' && this.isAudioOn && a === 'pcm_s16le') w.push('PCM audio is not supported in MP4 — use MOV or MKV.');
+                    if (ct === 'mp4' && this.isVideoOn && v === 'prores_ks') w.push('ProRes should be wrapped in MOV.');
+                    if (this.isAudioOn && a === 'libopus' && s.samplerate !== '48000') w.push('Opus works best at 48 kHz.');
+                    if (this.isVideoOn && v === 'h264_nvenc' && s.pixfmt.includes('10')) w.push('H.264 NVENC does not support 10-bit output.');
+                    if (this.isVideoOn && v === 'copy' && this.vfChain) w.push('Video filters are ignored with stream copy.');
+                    if (this.isVideoOn && v === 'copy' && s.start) w.push('Stream-copy cuts snap to the nearest keyframe.');
+                    if (this.isVideoOn && v.includes('nvenc') && ['qsv', 'vaapi', 'videotoolbox'].includes(s.hwaccel)) w.push('NVENC pairs best with CUDA decoding.');
+                    return w;
+                },
+
+                /* ---------- actions ---------- */
+                async copy(text) {
+                    try { await navigator.clipboard.writeText(text); }
+                    catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+                    this.toast('Copied to clipboard', 'FFmpeg command is ready to paste', 'success');
+                },
+                downloadScript() {
+                    const body = '#!/usr/bin/env bash\nset -e\n' + this.cmdText.replace(/^ffmpeg/, this.cfg.ffmpegPath) + '\n';
+                    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/x-shellscript' }));
+                    a.download = (this.s.output || 'encode') + '.sh'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                },
+                addToQueue() {
+                    this.jobs.unshift({ id: Date.now(), name: this.inputName, output: this.outputName, preset: this.presetLabel, status: 'queued', progress: 0, fps: 0, speed: '—', cmd: this.lines.join(' ') });
+                    this.toast('Added to queue', this.outputName, 'brand');
+                    // TODO backend: fetch('/api/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cmd:this.lines.join(' '), settings:this.s})})
+                },
+                resetSettings() { const out = this.s.output; this.s = defaults(); this.s.output = out; this.presetLabel = 'Custom'; this.toast('Settings reset', 'Defaults restored', 'info'); },
+                get allPresets() { return [...this.presets, ...this.customPresets] },
+                applyPreset(p) { const out = this.s.output; this.s = Object.assign(defaults(), JSON.parse(JSON.stringify(p.s)), { output: out }); this.presetLabel = p.name; this.tab = 'video'; this.go('encoder'); this.toast('Preset applied', p.name, 'info'); },
+                openSave() { this.presetName = ''; this.modal = { type: 'save' }; },
+                savePreset() {
+                    const n = this.presetName.trim(); if (!n) return;
+                    const st = JSON.parse(JSON.stringify(this.s)); delete st.output;
+                    this.customPresets.push({
+                        id: 'c' + Date.now(), name: n, desc: 'Custom preset', icon: 'bi-bookmark-star', custom: true,
+                        tags: [this.s.container.toUpperCase(), this.isVideoOn ? this.vmeta.short : 'Audio', this.isAudioOn ? this.ameta.short : 'No audio'], s: st
+                    });
+                    localStorage.setItem('encodra-presets', JSON.stringify(this.customPresets));
+                    this.presetLabel = n; this.modal = null; this.toast('Preset saved', n, 'success');
+                },
+                deletePreset(p) { this.customPresets = this.customPresets.filter(x => x.id !== p.id); localStorage.setItem('encodra-presets', JSON.stringify(this.customPresets)); },
+
+                /* ---------- queue ---------- */
+                statusMeta(st) { return ({ running: { c: 'st-running', i: 'bi-arrow-repeat', l: 'Encoding' }, queued: { c: 'st-queued', i: 'bi-hourglass-split', l: 'Queued' }, paused: { c: 'st-paused', i: 'bi-pause-circle', l: 'Paused' }, done: { c: 'st-done', i: 'bi-check-circle', l: 'Completed' }, failed: { c: 'st-failed', i: 'bi-x-octagon', l: 'Failed' }, canceled: { c: 'st-canceled', i: 'bi-slash-circle', l: 'Canceled' } })[st] },
+                matchFilter(j, f) { if (f === 'all') return true; if (f === 'active') return ['running', 'queued', 'paused'].includes(j.status); if (f === 'failed') return ['failed', 'canceled'].includes(j.status); return j.status === f; },
+                jobCount(f) { return this.jobs.filter(j => this.matchFilter(j, f)).length },
+                get filteredJobs() { const q = this.search.toLowerCase(); return this.jobs.filter(j => this.matchFilter(j, this.qFilter) && (!q || (j.name + j.preset + j.output).toLowerCase().includes(q))) },
+                eta(j) { const sec = Math.round((100 - j.progress) / 2.2 * 0.7); return this.fmtDur(sec) },
+                togglePause(j) { j.status = j.status === 'running' ? 'paused' : 'queued' },
+                retry(j) { j.status = 'queued'; j.progress = 0; j.error = ''; },
+                cancelOrRemove(j) { if (['running', 'queued', 'paused'].includes(j.status)) { j.status = 'canceled'; this.toast('Job canceled', j.name, 'warn'); } else this.jobs = this.jobs.filter(x => x.id !== j.id); },
+                clearDone() { this.jobs = this.jobs.filter(j => !['done', 'canceled'].includes(j.status)) },
+                tick() {
+                    let running = this.jobs.filter(j => j.status === 'running').length;
+                    for (const j of [...this.jobs].reverse()) { if (j.status === 'queued' && running < this.cfg.parallel) { j.status = 'running'; running++; } }
+                    for (const j of this.jobs) {
+                        if (j.status !== 'running') continue;
+                        j.progress = Math.min(100, j.progress + Math.random() * 3 + .6);
+                        j.fps = Math.round(60 + Math.random() * 140); j.speed = (.8 + Math.random() * 2.6).toFixed(2) + 'x';
+                        if (j.progress >= 100) { j.status = 'done'; this.notes.unshift({ id: Date.now() + j.id, icon: 'bi-check-circle', title: 'Encode finished', msg: j.output }); if (this.cfg.notify) this.toast('Encode finished', j.output, 'success'); }
+                    }
+                    const w = (v, r) => Math.max(5, Math.min(98, Math.round(v + (Math.random() - .5) * r)));
+                    this.metrics.cpu = w(running ? 70 : 15, 14); this.metrics.gpu = w(running ? 52 : 6, 12); this.metrics.ram = w(this.metrics.ram, 3);
+                },
+
+                /* ---------- toasts ---------- */
+                toast(title, msg, type = 'info') {
+                    const map = { success: ['bi-check-lg', 'rgba(16,185,129,.15)', '#10b981'], info: ['bi-info-lg', 'rgba(34,195,238,.15)', '#0891b2'], warn: ['bi-exclamation-lg', 'rgba(245,158,11,.15)', '#d97706'], brand: ['bi-lightning-charge-fill', 'rgba(91,91,247,.15)', '#5b5bf7'] };
+                    const [icon, bg, fg] = map[type] || map.info, id = Date.now() + Math.random();
+                    this.toasts.push({ id, title, msg, icon, bg, fg });
+                    if (this.toasts.length > 3) this.toasts.shift();
+                    setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 3500);
+                }
+            }
+        }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+
+</html>

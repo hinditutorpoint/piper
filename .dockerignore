@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+.venv
+venv
+models
+piper-tts
+data
+.pytest_cache
+.env
+*.wav
+*.mp3
+*.tmp

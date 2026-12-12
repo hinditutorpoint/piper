@@ -1,0 +1,10 @@
+flask
+flask-sock
+gunicorn
+imageio-ffmpeg>=0.5.1
+piper-tts
+redis
+requests
+argon2-cffi
+Pillow
+groq

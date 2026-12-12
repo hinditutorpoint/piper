@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Job {{ job['id'][:8] }} &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Job details</h2>
+  <p class="topbar-subtitle">Track and download a single job</p>
+{% endblock %}
+
+{% block head %}
+  {% if job['status'] in ('queued', 'processing') %}
+    <noscript><meta http-equiv="refresh" content="5"></noscript>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">{{ job['kind']|replace('_', ' ')|title }} job</span>
+      <h1 class="page-title mono">Job {{ job['id'][:12] }}&hellip;</h1>
+      <p class="page-subtitle">Created {{ job['created_at'] }}</p>
+    </div>
+    {% if job['status'] == 'completed' %}
+      <span id="job-status-tag" class="tag is-success"><span class="dot"></span><span id="job-status-text">{{ job['status'] }}</span></span>
+    {% elif job['status'] == 'failed' %}
+      <span id="job-status-tag" class="tag is-danger"><span class="dot"></span><span id="job-status-text">{{ job['status'] }}</span></span>
+    {% else %}
+      <span id="job-status-tag" class="tag is-warning"><span class="dot"></span><span id="job-status-text">{{ job['status'] }}</span></span>
+    {% endif %}
+  </header>
+
+  <section class="card">
+    <header class="card-head">
+      <div class="card-head-text">
+        <h2 class="card-title">Details</h2>
+        <p class="card-subtitle">Everything about this job in one place.</p>
+      </div>
+      <span class="card-icon"><svg class="icon"><use href="#i-info"></use></svg></span>
+    </header>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">{{ job['kind'] }}</span></div>
+        <div class="detail-row"><span class="detail-label">Created</span><span class="detail-value">{{ job['created_at'] }}</span></div>
+        {% if job['finished_at'] %}
+          <div class="detail-row"><span class="detail-label">Finished</span><span class="detail-value">{{ job['finished_at'] }}</span></div>
+        {% endif %}
+        {% if job['error'] %}
+          <div class="detail-row"><span class="detail-label">Error</span><span class="detail-value error-text">{{ job['error'] }}</span></div>
+        {% endif %}
+      </div>
+
+      {% if job['status'] == 'completed' %}
+        <div class="result-panel" id="result">
+          {% if job['kind'] == 'tts' %}
+            <audio class="audio-player" controls preload="none"
+                   src="{{ url_for('web.media_job', job_id=job['id']) }}"></audio>
+          {% elif job['kind'] == 'translate' %}
+            <div class="translation-grid">
+              <div class="translation-box">
+                <span class="box-label">Source &middot; {{ params.get('source', '')|upper }}</span>
+                <p class="source-text">{{ params.get('text', '') }}</p>
+              </div>
+              <div class="translation-box is-result">
+                <span class="box-label">Translation &middot; {{ params.get('target', '')|upper }}</span>
+                <p class="translated-text" id="translation-output">{{ job['output_text'] or '' }}</p>
+              </div>
+            </div>
+            <div class="btn-row mt-4">
+              <button type="button" class="btn btn-secondary btn-sm" data-copy="translation-output">
+                <svg class="icon icon-sm"><use href="#i-copy"></use></svg> Copy translation
+              </button>
+            </div>
+          {% elif job['kind'] in ('ai_text', 'ai_stt', 'ai_vision') %}
+            <div class="translation-grid">
+              <div class="translation-box is-result">
+                <span class="box-label">Result &middot; {{ job['kind']|replace('_', ' ')|title }}</span>
+                <p class="translated-text" id="ai-output">{{ job['output_text'] or '' }}</p>
+              </div>
+            </div>
+            <div class="btn-row mt-4">
+              <button type="button" class="btn btn-secondary btn-sm" data-copy="ai-output">
+                <svg class="icon icon-sm"><use href="#i-copy"></use></svg> Copy result
+              </button>
+            </div>
+          {% elif comparison %}
+            <div class="compare-grid">
+              <div class="compare-item">
+                <span class="compare-label">Before</span>
+                <img class="preview" src="{{ comparison.original_url }}" alt="Original image">
+                <span class="compare-size">{{ (comparison.before_bytes / 1024)|round(1) }} KB</span>
+              </div>
+              <div class="compare-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></div>
+              <div class="compare-item">
+                <span class="compare-label">After</span>
+                <img class="preview" src="{{ comparison.result_url }}" alt="Compressed image">
+                <span class="compare-size">{{ (comparison.after_bytes / 1024)|round(1) }} KB</span>
+              </div>
+            </div>
+            <div class="savings-bar">
+              <div><span class="stat-label">Original size</span><strong>{{ (comparison.before_bytes / 1024)|round(1) }} KB</strong></div>
+              <div><span class="stat-label">Compressed size</span><strong>{{ (comparison.after_bytes / 1024)|round(1) }} KB</strong></div>
+              <div><span class="stat-label">Saved</span><strong>{{ comparison.percent }}%</strong></div>
+            </div>
+          {% endif %}
+          <div class="btn-row mt-4">
+            <a class="btn btn-primary" href="{{ url_for('web.download_job', job_id=job['id']) }}">
+              <svg class="icon icon-sm"><use href="#i-download"></use></svg> Download result
+            </a>
+          </div>
+        </div>
+      {% elif job['status'] in ('queued', 'processing') %}
+        <div class="progress"
+             data-ws-job-id="{{ job['id'] }}"
+             data-ws-job-status="{{ job['status'] }}"
+             data-status-url="{{ url_for('web.job_status', job_id=job['id']) }}">
+          <span class="field-hint" data-ws-hint>Processing&hellip; live updates connected.</span>
+          <div class="progress-track mt-3"><div class="progress-bar"></div></div>
+        </div>
+      {% endif %}
+    </div>
+    <footer class="card-foot">
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">
+        <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg> Back to workspace
+      </a>
+    </footer>
+  </section>
+
+  {% if job['kind'] == 'tts' and regen_voices %}
+    <section class="card regen-card" id="regenerate">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Try another voice</h2>
+          <p class="card-subtitle">Re-run the same text with a different speaker.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-refresh"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.regenerate_tts', job_id=job['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="field">
+            <span class="field-label">Original text</span>
+            <div class="source-preview">{{ params.get('text', '') }}</div>
+            <span class="field-hint">This text is reused exactly as it was submitted.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="regen-voice">New voice</label>
+            <span class="select-wrap">
+              <select id="regen-voice" name="voice" class="input">
+                {% for voice in regen_voices %}
+                  <option value="{{ voice }}" {% if loop.first %}selected{% endif %}>{{ voice|replace('-', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </span>
+            <span class="field-hint">A new job is created, so the original result stays available.</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-refresh"></use></svg> Regenerate
+            </button>
+            {% if job['status'] == 'completed' %}
+              <a class="btn btn-secondary btn-sm" href="#result">Back to result</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

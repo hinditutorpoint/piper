@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}AI Text Generation &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">AI Text Generation</h2>
+  <p class="topbar-subtitle">Generate text using Groq cloud models</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">AI &middot; Text</span>
+      <h1 class="page-title">AI Text Generation</h1>
+      <p class="page-subtitle">Write a prompt and let the Groq model generate a response.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+  </header>
+
+  <div class="tool-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">New generation</h2>
+          <p class="card-subtitle">Your prompt is sent to Groq over HTTPS.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.submit_ai_text') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="field">
+            <label class="field-label" for="ai-prompt">Prompt</label>
+            <textarea id="ai-prompt" class="textarea" name="prompt" rows="8"
+                      maxlength="{{ max_chars }}" data-character-counter required
+                      placeholder="e.g. Write a short story about a robot learning to paint…"></textarea>
+            <span class="field-hint" data-counter-output>Up to {{ max_chars }} characters.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ai-model">Model</label>
+            <span class="select-wrap">
+              <select id="ai-model" name="model" class="input">
+                <option value="{{ model }}">{{ model }}</option>
+              </select>
+            </span>
+            <span class="field-hint">Configured by the server administrator.</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-sparkles"></use></svg> Generate text
+            </button>
+            <span class="field-hint">Processing happens in the background &mdash; you'll be taken to the job page.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">How it works</h2>
+          <p class="card-subtitle">Three quick steps.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-info"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <ol class="step-list">
+          <li><span class="step-number">1</span><div><strong>Write your prompt</strong><p>Describe what you want the AI to generate.</p></div></li>
+          <li><span class="step-number">2</span><div><strong>Submit your job</strong><p>Work runs in the background, so the page stays fast.</p></div></li>
+          <li><span class="step-number">3</span><div><strong>Read the result</strong><p>View or download the generated text on the job page.</p></div></li>
+        </ol>
+        <div class="info-note mt-4">
+          <svg class="icon icon-sm"><use href="#i-lock"></use></svg>
+          <span>Your prompt is sent to Groq over HTTPS. Results are removed automatically after the retention window.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

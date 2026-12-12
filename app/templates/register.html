@@ -1,0 +1,42 @@
+{% extends 'auth_base.html' %}
+{% block title %}Sign up &middot; Piper Studio{% endblock %}
+{% block content %}
+  <a class="auth-logo auth-card-mobile-logo" href="{{ url_for('web.index') }}">
+    <span class="brand-mark"><svg class="icon"><use href="#i-wave"></use></svg></span>
+    Piper <span>Studio</span>
+  </a>
+
+  <header class="auth-card-head">
+    <span class="eyebrow">Get started</span>
+    <h2 class="auth-card-title">Create your account</h2>
+    <p class="auth-card-sub">A private workspace is just a moment away.</p>
+  </header>
+
+  <form method="post" action="{{ url_for('auth.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label class="field-label" for="email">Email address</label>
+      <span class="input-with-icon">
+        <svg class="icon"><use href="#i-mail"></use></svg>
+        <input id="email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+      </span>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="password">Password</label>
+      <span class="input-with-icon">
+        <svg class="icon"><use href="#i-lock"></use></svg>
+        <input id="password" class="input" type="password" name="password"
+               minlength="10" required autocomplete="new-password" placeholder="At least 10 characters">
+      </span>
+      <span class="field-hint">Use at least 10 characters.</span>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-block" type="submit">
+      Create account <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+    </button>
+  </form>
+
+  <p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}

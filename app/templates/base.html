@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1020">
+  <title>{% block title %}Workspace &middot; Piper Studio{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+  {% include '_icons.html' %}
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="app-sidebar" class="sidebar">
+    <div class="brand">
+      <a class="d-flex align-items-center gap-3 text-decoration-none min-w-0 flex-grow-1" href="{{ url_for('web.index') }}">
+        <div class="brand-mark"><svg class="icon"><use href="#i-wave"></use></svg></div>
+        <div class="min-w-0">
+          <div class="brand-name">Piper Studio</div>
+          <div class="brand-sub">MEDIA &amp; AI WORKSPACE</div>
+        </div>
+      </a>
+      <button id="sidebar-close" type="button" class="sidebar-close-btn d-lg-none" aria-label="Close menu">
+        <svg class="icon icon-sm"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+
+    <nav class="nav-side" aria-label="Main navigation">
+      <div class="nav-label">Workspace</div>
+      <a class="{% if request.endpoint == 'web.index' %}active{% endif %}" href="{{ url_for('web.index') }}">
+        <svg class="icon"><use href="#i-grid"></use></svg><span>Overview</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.jobs_page', 'web.job_detail') %}active{% endif %}" href="{{ url_for('web.jobs_page') }}">
+        <svg class="icon"><use href="#i-clock"></use></svg><span>Jobs</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.tts_page', 'web.submit_tts') %}active{% endif %}" href="{{ url_for('web.tts_page') }}">
+        <svg class="icon"><use href="#i-waveform"></use></svg><span>Text to speech</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.compress_page', 'web.submit_compress') %}active{% endif %}" href="{{ url_for('web.compress_page') }}">
+        <svg class="icon"><use href="#i-image"></use></svg><span>Image compression</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.translate_page', 'web.submit_translate') %}active{% endif %}" href="{{ url_for('web.translate_page') }}">
+        <svg class="icon"><use href="#i-language"></use></svg><span>Translation</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.profile', 'web.account_edit') %}active{% endif %}" href="{{ url_for('web.profile') }}">
+        <svg class="icon"><use href="#i-user"></use></svg><span>My profile</span>
+      </a>
+
+      {% if ai_enabled() %}
+      <div class="nav-label">AI Studio</div>
+      <a class="{% if request.endpoint in ('web.ai_text_page', 'web.submit_ai_text') %}active{% endif %}" href="{{ url_for('web.ai_text_page') }}">
+        <svg class="icon"><use href="#i-sparkles"></use></svg><span>AI text generation</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.ai_stt_page', 'web.submit_ai_stt') %}active{% endif %}" href="{{ url_for('web.ai_stt_page') }}">
+        <svg class="icon"><use href="#i-mic"></use></svg><span>Speech to text</span>
+      </a>
+      <a class="{% if request.endpoint in ('web.ai_vision_page', 'web.submit_ai_vision') %}active{% endif %}" href="{{ url_for('web.ai_vision_page') }}">
+        <svg class="icon"><use href="#i-image"></use></svg><span>Image recognition</span>
+      </a>
+      <a class="{% if request.endpoint == 'web.ai_settings' %}active{% endif %}" href="{{ url_for('web.ai_settings') }}">
+        <svg class="icon"><use href="#i-settings"></use></svg><span>AI settings</span>
+      </a>
+      {% endif %}
+
+      {% if g.user['role'] == 'admin' or g.user['is_dev_allowed'] or g.user['webhook_enabled'] %}
+      <div class="nav-label">Developer</div>
+      {% if g.user['role'] == 'admin' or g.user['is_dev_allowed'] %}
+      <a class="{% if request.endpoint and request.endpoint.startswith('tokens.') %}active{% endif %}" href="{{ url_for('tokens.tokens_page') }}">
+        <svg class="icon"><use href="#i-key"></use></svg><span>API tokens</span>
+      </a>
+      {% endif %}
+      {% if g.user['role'] == 'admin' or g.user['webhook_enabled'] %}
+      <a class="{% if request.endpoint and request.endpoint.startswith('webhooks.') %}active{% endif %}" href="{{ url_for('webhooks.webhooks_page') }}">
+        <svg class="icon"><use href="#i-bolt"></use></svg><span>Webhooks</span>
+      </a>
+      {% endif %}
+      {% endif %}
+
+      {% if g.user['role'] == 'admin' %}
+      <div class="nav-label">Administration</div>
+      <a class="{% if request.endpoint == 'web.admin' %}active{% endif %}" href="{{ url_for('web.admin') }}">
+        <svg class="icon"><use href="#i-shield"></use></svg><span>Admin settings</span>
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="side-card">
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-white fw-semibold">Worker Queue</span>
+        <span class="chip-online">Online</span>
+      </div>
+      <div class="bar mb-2"><span></span></div>
+      <div class="side-card-meta">Background jobs &amp; auto-cleanup active</div>
+    </div>
+
+    <div class="sidebar-user-foot">
+      <span class="avatar avatar-sm">{{ g.user['email'][:1]|upper }}</span>
+      <span class="min-w-0 flex-grow-1">
+        <span class="user-name text-truncate">{{ g.user['display_name'] or g.user['email'].split('@')[0]|replace('.', ' ')|title }}</span>
+        <span class="user-email text-truncate">{{ g.user['email'] }}</span>
+      </span>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sidebar-logout-btn" title="Log out" aria-label="Log out">
+          <svg class="icon icon-sm"><use href="#i-logout"></use></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop" class="backdrop"></div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button id="sidebar-open" type="button" class="icon-btn d-lg-none" aria-label="Open menu">
+        <svg class="icon"><use href="#i-menu"></use></svg>
+      </button>
+
+      <div class="min-w-0 flex-grow-1">
+        <div class="crumb d-none d-sm-block">Piper Studio / {% block crumb %}Workspace{% endblock %}</div>
+        <div class="topbar-left">
+          {% block topbar %}
+            <h2 class="page-title text-truncate">Workspace</h2>
+          {% endblock %}
+        </div>
+      </div>
+
+      <form method="get" action="{{ url_for('web.jobs_page') }}" class="search d-none d-md-flex">
+        <svg class="icon icon-sm text-body-secondary"><use href="#i-search"></use></svg>
+        <input type="search" name="q" placeholder="Search jobs…" aria-label="Search jobs">
+      </form>
+
+      <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark theme">
+        <svg class="icon icon-sm theme-icon-moon"><use href="#i-moon"></use></svg>
+        <svg class="icon icon-sm theme-icon-sun"><use href="#i-sun"></use></svg>
+      </button>
+
+      <details class="user-menu">
+        <summary>
+          <span class="avatar avatar-sm">{{ g.user['email'][:1]|upper }}</span>
+          <span class="d-none d-sm-inline small fw-semibold">{{ g.user['display_name'] or g.user['email'].split('@')[0]|replace('.', ' ')|title }}</span>
+          <svg class="icon icon-sm chevron"><use href="#i-chevron"></use></svg>
+        </summary>
+        <div class="user-menu-panel">
+          <div class="user-menu-head">
+            <span class="avatar">{{ g.user['email'][:1]|upper }}</span>
+            <span class="min-w-0">
+              <strong class="text-truncate">{{ g.user['display_name'] or g.user['email'].split('@')[0]|replace('.', ' ')|title }}</strong>
+              <small class="text-truncate">{{ g.user['email'] }}</small>
+            </span>
+          </div>
+          <a class="menu-item" href="{{ url_for('web.profile') }}">
+            <svg class="icon icon-sm"><use href="#i-user"></use></svg> My profile
+          </a>
+          <a class="menu-item" href="{{ url_for('web.account_edit') }}">
+            <svg class="icon icon-sm"><use href="#i-settings"></use></svg> Edit account
+          </a>
+          <a class="menu-item" href="{{ url_for('web.index') }}">
+            <svg class="icon icon-sm"><use href="#i-grid"></use></svg> Dashboard
+          </a>
+          {% if g.user['role'] == 'admin' or g.user['is_dev_allowed'] %}
+          <a class="menu-item" href="{{ url_for('tokens.tokens_page') }}">
+            <svg class="icon icon-sm"><use href="#i-key"></use></svg> API tokens
+          </a>
+          {% endif %}
+          {% if g.user['role'] == 'admin' or g.user['webhook_enabled'] %}
+          <a class="menu-item" href="{{ url_for('webhooks.webhooks_page') }}">
+            <svg class="icon icon-sm"><use href="#i-bolt"></use></svg> Webhooks
+          </a>
+          {% endif %}
+          {% if ai_enabled() %}
+          <a class="menu-item" href="{{ url_for('web.ai_settings') }}">
+            <svg class="icon icon-sm"><use href="#i-sparkles"></use></svg> AI settings
+          </a>
+          {% endif %}
+          {% if g.user['role'] == 'admin' %}
+          <a class="menu-item" href="{{ url_for('web.admin') }}">
+            <svg class="icon icon-sm"><use href="#i-shield"></use></svg> Admin settings
+          </a>
+          {% endif %}
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="menu-item menu-item-danger">
+              <svg class="icon icon-sm"><use href="#i-logout"></use></svg> Log out
+            </button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="alert-stack mb-3">
+        {% for category, message in messages %}
+          {% if category == 'error' %}
+            <div class="alert alert-error"><svg class="icon icon-sm"><use href="#i-alert"></use></svg><span>{{ message }}</span></div>
+          {% elif category == 'success' %}
+            <div class="alert alert-success"><svg class="icon icon-sm"><use href="#i-check-circle"></use></svg><span>{{ message }}</span></div>
+          {% else %}
+            <div class="alert alert-warning"><svg class="icon icon-sm"><use href="#i-info"></use></svg><span>{{ message }}</span></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block scripts %}
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+  {% endblock %}
+</body>
+
+</html>

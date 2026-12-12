@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}AI Settings &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">AI Settings</h2>
+  <p class="topbar-subtitle">Enable or disable Groq cloud AI features</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Settings &middot; AI</span>
+      <h1 class="page-title">AI Features</h1>
+      <p class="page-subtitle">Generate text, transcribe audio, and recognize images using Groq cloud models.</p>
+    </div>
+    {% if capabilities.enabled %}
+      <span class="badge is-success"><span class="dot"></span> AI available on server</span>
+    {% else %}
+      <span class="badge is-danger"><span class="dot"></span> AI disabled on server</span>
+    {% endif %}
+  </header>
+
+  <section class="card">
+    <header class="card-head">
+      <div class="card-head-text">
+        <h2 class="card-title">Your AI preference</h2>
+        <p class="card-subtitle">Turn AI features on or off for your account.</p>
+      </div>
+      <span class="card-icon"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+    </header>
+    <div class="card-body">
+      {% if not capabilities.enabled %}
+        <div class="alert alert-warning">
+          <svg class="icon icon-sm"><use href="#i-alert"></use></svg>
+          <span>AI features are disabled on this server. An administrator must set <code>AI_ENABLED=true</code> and <code>GROQ_API_KEY</code> before you can use them.</span>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('web.ai_settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="field-label" for="ai_enabled">Enable AI features for your account</label>
+          <select id="ai_enabled" name="ai_enabled" class="input">
+            <option value="0"{% if not enabled %} selected{% endif %}>Disabled</option>
+            <option value="1"{% if enabled %} selected{% endif %}>Enabled</option>
+          </select>
+          <span class="field-hint">When enabled, you can use text generation, speech-to-text, and image recognition.</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon icon-sm"><use href="#i-sparkles"></use></svg> Save preference
+          </button>
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  {% if capabilities.enabled %}
+  <section class="card">
+    <header class="card-head">
+      <div class="card-head-text">
+        <h2 class="card-title">Available models</h2>
+        <p class="card-subtitle">Groq cloud models configured on this server.</p>
+      </div>
+      <span class="card-icon teal"><svg class="icon"><use href="#i-grid"></use></svg></span>
+    </header>
+    <div class="card-body">
+      <div class="info-list">
+        <div class="link-row">
+          <span class="icon"><svg class="icon icon-sm"><use href="#i-waveform"></use></svg></span>
+          <span>
+            <strong>Text generation</strong>
+            <small>{{ capabilities.text_model }}</small>
+          </span>
+        </div>
+        <div class="link-row">
+          <span class="icon"><svg class="icon icon-sm"><use href="#i-mic"></use></svg></span>
+          <span>
+            <strong>Speech-to-text</strong>
+            <small>{{ capabilities.stt_model }}</small>
+          </span>
+        </div>
+        <div class="link-row">
+          <span class="icon"><svg class="icon icon-sm"><use href="#i-image"></use></svg></span>
+          <span>
+            <strong>Image recognition</strong>
+            <small>{{ capabilities.vision_model }}</small>
+          </span>
+        </div>
+      </div>
+      <div class="field-hint mt-3">Max prompt length: {{ capabilities.max_chars }} characters.</div>
+    </div>
+  </section>
+  {% endif %}
+
+  <a class="btn btn-secondary btn-block mt-4" href="{{ url_for('web.index') }}">
+    <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg> Back to dashboard
+  </a>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Jobs &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Jobs</h2>
+  <p class="topbar-subtitle">Search, filter and browse your job history</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">History</span>
+      <h1 class="page-title">All jobs</h1>
+      <p class="page-subtitle">Search, filter and sort your jobs without leaving the page.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">
+      <svg class="icon icon-sm"><use href="#i-grid"></use></svg> Dashboard
+    </a>
+  </header>
+
+  <section class="card">
+    <header class="card-head">
+      <div class="card-head-text">
+        <h2 class="card-title">Job history</h2>
+        <p class="card-subtitle">{{ result.total }} job{{ '' if result.total == 1 else 's' }} matching your current filters.</p>
+      </div>
+      <span class="badge is-primary">{{ result.total }} total</span>
+    </header>
+
+    <form method="get" action="{{ url_for('web.jobs_page') }}" class="jobs-toolbar">
+      <input class="input-compact jobs-search" type="search" name="q" maxlength="100"
+             aria-label="Search jobs"
+             value="{{ result.q }}" placeholder="Search ID, text, file&hellip;">
+
+      <select class="select-compact" name="kind" aria-label="Filter by type">
+        <option value="">All types</option>
+        {% for k in kinds %}
+          <option value="{{ k }}" {% if result.kind == k %}selected{% endif %}>{{ k|replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="select-compact" name="status" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if result.status == s %}selected{% endif %}>{{ s|title }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="select-compact" name="source" aria-label="Filter by source">
+        <option value="">All sources</option>
+        {% for src in sources %}
+          <option value="{{ src }}" {% if result.source == src %}selected{% endif %}>{{ src|upper }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="select-compact" name="sort" aria-label="Sort by">
+        <option value="created_at" {% if result.sort == 'created_at' %}selected{% endif %}>Sort: Created</option>
+        <option value="updated_at" {% if result.sort == 'updated_at' %}selected{% endif %}>Sort: Updated</option>
+        <option value="kind" {% if result.sort == 'kind' %}selected{% endif %}>Sort: Type</option>
+        <option value="status" {% if result.sort == 'status' %}selected{% endif %}>Sort: Status</option>
+        <option value="source" {% if result.sort == 'source' %}selected{% endif %}>Sort: Source</option>
+      </select>
+
+      <select class="select-compact" name="order" aria-label="Sort order">
+        <option value="desc" {% if result.order == 'desc' %}selected{% endif %}>Desc</option>
+        <option value="asc" {% if result.order == 'asc' %}selected{% endif %}>Asc</option>
+      </select>
+
+      <select class="select-compact" name="per_page" aria-label="Items per page">
+        {% for n in (10, 15, 25, 50) %}
+          <option value="{{ n }}" {% if result.per_page == n %}selected{% endif %}>{{ n }}/pg</option>
+        {% endfor %}
+      </select>
+
+      <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+      {% if result.q or result.kind or result.status or result.source or result.sort != 'created_at' or result.order != 'desc' %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('web.jobs_page') }}">Reset</a>
+      {% endif %}
+    </form>
+
+    {% if jobs %}
+      <div class="table-wrap">
+        <table class="table table-compact">
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>
+                {% set next_order = 'asc' if result.sort == 'kind' and result.order == 'desc' else 'desc' %}
+                <a class="sort-link" href="{{ jobs_url(sort='kind', order=next_order, page=1) }}">
+                  Type {% if result.sort == 'kind' %}{{ '▲' if result.order == 'asc' else '▼' }}{% endif %}
+                </a>
+              </th>
+              <th>
+                {% set next_order = 'asc' if result.sort == 'status' and result.order == 'desc' else 'desc' %}
+                <a class="sort-link" href="{{ jobs_url(sort='status', order=next_order, page=1) }}">
+                  Status {% if result.sort == 'status' %}{{ '▲' if result.order == 'asc' else '▼' }}{% endif %}
+                </a>
+              </th>
+              <th>
+                {% set next_order = 'asc' if result.sort == 'source' and result.order == 'desc' else 'desc' %}
+                <a class="sort-link" href="{{ jobs_url(sort='source', order=next_order, page=1) }}">
+                  Source {% if result.sort == 'source' %}{{ '▲' if result.order == 'asc' else '▼' }}{% endif %}
+                </a>
+              </th>
+              <th>
+                {% set next_order = 'asc' if result.sort == 'created_at' and result.order == 'desc' else 'desc' %}
+                <a class="sort-link" href="{{ jobs_url(sort='created_at', order=next_order, page=1) }}">
+                  Created {% if result.sort == 'created_at' %}{{ '▲' if result.order == 'asc' else '▼' }}{% endif %}
+                </a>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+              <tr>
+                <td><a class="mono" href="{{ url_for('web.job_detail', job_id=job['id']) }}">{{ job['id'][:12] }}&hellip;</a></td>
+                <td><span class="badge is-light">{{ job['kind']|replace('_', ' ')|title }}</span></td>
+                <td>
+                  {% if job['status'] == 'completed' %}
+                    <span class="tag is-success"><span class="dot"></span>{{ job['status'] }}</span>
+                  {% elif job['status'] == 'failed' %}
+                    <span class="tag is-danger"><span class="dot"></span>{{ job['status'] }}</span>
+                  {% else %}
+                    <span class="tag is-warning"><span class="dot"></span>{{ job['status'] }}</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge is-light">{{ (job['source'] or 'web')|upper }}</span></td>
+                <td class="muted nowrap">{{ job['created_at'][:19]|replace('T', ' ') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="card-foot pagination-bar">
+        <span class="muted">
+          Page {{ result.page }} of {{ result.total_pages }} &middot; {{ result.total }} total
+        </span>
+        <div class="btn-row">
+          {% if result.has_prev %}
+            <a class="btn btn-secondary btn-sm" href="{{ jobs_url(page=1) }}">First</a>
+            <a class="btn btn-secondary btn-sm" href="{{ jobs_url(page=result.page - 1) }}">Prev</a>
+          {% else %}
+            <span class="btn btn-secondary btn-sm is-disabled" aria-disabled="true">Prev</span>
+          {% endif %}
+          {% if result.has_next %}
+            <a class="btn btn-secondary btn-sm" href="{{ jobs_url(page=result.page + 1) }}">Next</a>
+            <a class="btn btn-secondary btn-sm" href="{{ jobs_url(page=result.total_pages) }}">Last</a>
+          {% else %}
+            <span class="btn btn-secondary btn-sm is-disabled" aria-disabled="true">Next</span>
+          {% endif %}
+        </div>
+      </footer>
+    {% else %}
+      <div class="empty-state">
+        <svg class="icon"><use href="#i-folder"></use></svg>
+        <p>No jobs match your current search or filters.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

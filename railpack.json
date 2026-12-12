@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "steps": {
+    "build": {
+      "commands": [
+        "python download_models.py"
+      ]
+    }
+  },
+  "deploy": {
+    "startCommand": "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 180 server:app"
+  }
+}

@@ -1,0 +1,14 @@
+{% extends 'auth_base.html' %}
+{% block title %}{{ code }} &middot; Piper Studio{% endblock %}
+{% block content %}
+  <div class="auth-card-head text-center">
+    <span class="eyebrow">Something went wrong</span>
+    <h2 class="error-code">{{ code }}</h2>
+    <p class="auth-card-sub">{{ message }}</p>
+  </div>
+  <div class="btn-row mt-4">
+    <a class="btn btn-primary btn-block" href="{{ url_for('web.index') }}">
+      <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg> Go to the workspace
+    </a>
+  </div>
+{% endblock %}

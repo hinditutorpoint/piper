@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Text to speech &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Text to speech</h2>
+  <p class="topbar-subtitle">Generate natural voice audio</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Tool 01 &middot; Audio</span>
+      <h1 class="page-title">Text to speech</h1>
+      <p class="page-subtitle">Write your script, choose a voice, and let the worker do the rest.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+  </header>
+
+  <div class="tool-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">New synthesis</h2>
+          <p class="card-subtitle">Your text is never passed to a shell.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-waveform"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.submit_tts') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="field">
+            <label class="field-label" for="tts-text">Text to synthesize</label>
+            <textarea id="tts-text" class="textarea" name="text" rows="10"
+                      maxlength="{{ max_chars }}" data-character-counter required
+                      placeholder="Type or paste the text you want turned into speech…"></textarea>
+            <span class="field-hint" data-counter-output>Up to {{ max_chars }} characters.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="tts-voice">Voice</label>
+            <span class="select-wrap">
+              <select id="tts-voice" name="voice" class="input">
+                {% for voice in voices %}
+                  <option value="{{ voice }}">{{ voice|replace('-', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </span>
+            <span class="field-hint">Voices are validated against a server-side allowlist.</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-waveform"></use></svg> Generate audio
+            </button>
+            <span class="field-hint">Processing happens in the background &mdash; you'll be taken to the job page.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">How it works</h2>
+          <p class="card-subtitle">Three quick steps.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-info"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <ol class="step-list">
+          <li><span class="step-number">1</span><div><strong>Write your text</strong><p>Keep it under {{ max_chars }} characters for the best results.</p></div></li>
+          <li><span class="step-number">2</span><div><strong>Pick a voice</strong><p>Choose from the voices installed on this server.</p></div></li>
+          <li><span class="step-number">3</span><div><strong>Download or regenerate</strong><p>Play and download the MP3, or re-run the same text with another voice from the job page.</p></div></li>
+        </ol>
+        <div class="info-note mt-4">
+          <svg class="icon icon-sm"><use href="#i-lock"></use></svg>
+          <span>Only you can see your jobs and files. Results are removed automatically after the retention window.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

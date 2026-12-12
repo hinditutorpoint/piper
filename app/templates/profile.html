@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}My profile &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">My profile</h2>
+  <p class="topbar-subtitle">Account details and security</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Account</span>
+      <h1 class="page-title">My profile</h1>
+      <p class="page-subtitle">Review your account and keep your password secure.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.account_edit') }}">
+      <svg class="icon icon-sm"><use href="#i-settings"></use></svg> Edit account
+    </a>
+  </header>
+
+  <div class="profile-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Account details</h2>
+          <p class="card-subtitle">Information linked to this workspace.</p>
+        </div>
+        <span class="avatar avatar-lg">{{ g.user['email'][:1]|upper }}</span>
+      </header>
+      <div class="card-body">
+        <div class="detail-list">
+          <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">{{ g.user['display_name'] or 'Not set' }}</span></div>
+          <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ g.user['email'] }}</span></div>
+          <div class="detail-row"><span class="detail-label">Role</span><span class="detail-value">{{ g.user['role']|title }}</span></div>
+          <div class="detail-row">
+            <span class="detail-label">API access</span>
+            <span class="detail-value">
+              {% if g.user['role'] == 'admin' or g.user['is_dev_allowed'] %}
+                <span class="tag is-success"><span class="dot"></span> Enabled</span>
+              {% else %}
+                <span class="tag is-light">Not enabled</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Webhooks</span>
+            <span class="detail-value">
+              {% if g.user['role'] == 'admin' or g.user['webhook_enabled'] %}
+                <span class="tag is-success"><span class="dot"></span> Enabled</span>
+              {% else %}
+                <span class="tag is-light">Not enabled</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="detail-row"><span class="detail-label">Member since</span><span class="detail-value">{{ g.user['created_at'] }}</span></div>
+          <div class="detail-row"><span class="detail-label">Total jobs</span><span class="detail-value">{{ stats.get('total', 0) }}</span></div>
+          <div class="detail-row"><span class="detail-label">Active tokens</span><span class="detail-value">{{ active_tokens }}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="profile-stack">
+      <section class="card">
+        <header class="card-head">
+          <div class="card-head-text">
+            <h2 class="card-title">Change password</h2>
+            <p class="card-subtitle">Use at least 10 characters.</p>
+          </div>
+          <span class="card-icon"><svg class="icon"><use href="#i-lock"></use></svg></span>
+        </header>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('web.profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+              <label class="field-label" for="current-password">Current password</label>
+              <input id="current-password" class="input" type="password"
+                     name="current_password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="new-password">New password</label>
+              <input id="new-password" class="input" type="password"
+                     name="new_password" autocomplete="new-password" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="confirm-password">Confirm new password</label>
+              <input id="confirm-password" class="input" type="password"
+                     name="confirm_password" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-check"></use></svg> Update password
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <div class="card-head-text">
+            <h2 class="card-title">Quick links</h2>
+            <p class="card-subtitle">Jump to another part of your workspace.</p>
+          </div>
+          <span class="card-icon teal"><svg class="icon"><use href="#i-bolt"></use></svg></span>
+        </header>
+        <div class="card-body">
+          <div class="link-list">
+            <a class="link-row" href="{{ url_for('web.account_edit') }}">
+              <svg class="icon icon-sm"><use href="#i-settings"></use></svg>
+              <span><strong>Edit account</strong><small>Name and email address</small></span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a class="link-row" href="{{ url_for('web.tts_page') }}">
+              <svg class="icon icon-sm"><use href="#i-waveform"></use></svg>
+              <span><strong>Text to speech</strong><small>Generate voice audio</small></span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a class="link-row" href="{{ url_for('web.compress_page') }}">
+              <svg class="icon icon-sm"><use href="#i-image"></use></svg>
+              <span><strong>Image compression</strong><small>Resize and optimize images</small></span>
+              <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+            </a>
+            {% if g.user['role'] == 'admin' or g.user['is_dev_allowed'] %}
+              <a class="link-row" href="{{ url_for('tokens.tokens_page') }}">
+                <svg class="icon icon-sm"><use href="#i-key"></use></svg>
+                <span><strong>API tokens</strong><small>Manage developer access</small></span>
+                <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+              </a>
+            {% endif %}
+            {% if g.user['role'] == 'admin' or g.user['webhook_enabled'] %}
+              <a class="link-row" href="{{ url_for('webhooks.webhooks_page') }}">
+                <svg class="icon icon-sm"><use href="#i-bolt"></use></svg>
+                <span><strong>Webhooks</strong><small>Configure API event callbacks</small></span>
+                <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+              </a>
+            {% endif %}
+            {% if g.user['role'] == 'admin' %}
+              <a class="link-row" href="{{ url_for('web.admin') }}">
+                <svg class="icon icon-sm"><use href="#i-shield"></use></svg>
+                <span><strong>Admin settings</strong><small>Workspace controls</small></span>
+                <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}

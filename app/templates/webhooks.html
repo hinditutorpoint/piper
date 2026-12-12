@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Webhooks &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Webhooks</h2>
+  <p class="topbar-subtitle">API event notifications</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Developer</span>
+      <h1 class="page-title">API Webhooks</h1>
+      <p class="page-subtitle">Receive signed HTTPS notifications when your API jobs complete or fail.</p>
+    </div>
+  </header>
+
+  {% if g.user['role'] != 'admin' and not g.user['is_dev_allowed'] %}
+    <section class="card mb-4">
+      <div class="card-body">
+        <p class="field-hint">
+          Webhook permission is enabled for your account, but API access is currently blocked.
+          Ask an administrator to enable developer API access before submitting API jobs.
+        </p>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if new_secret %}
+    <section class="token-reveal">
+      <div class="token-reveal-head">
+        <span class="token-reveal-title"><svg class="icon icon-sm"><use href="#i-lock"></use></svg> Webhook signing secret</span>
+        <button class="btn btn-sm" type="button" data-copy="new-secret-value">
+          <svg class="icon icon-sm"><use href="#i-copy"></use></svg> Copy
+        </button>
+      </div>
+      <p>Copy this signing secret now &mdash; for your security it will not be shown again.</p>
+      <code class="token-value" id="new-secret-value">{{ new_secret }}</code>
+    </section>
+  {% endif %}
+
+  <div class="card-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Endpoint configuration</h2>
+          <p class="card-subtitle">Only API jobs trigger webhook deliveries.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-bolt"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('webhooks.update_webhook') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label class="field-label" for="webhook-url">Webhook URL</label>
+            <input id="webhook-url" class="input" type="url" name="webhook_url"
+                   maxlength="500" value="{{ webhook_url }}"
+                   placeholder="https://example.com/webhooks/piper">
+          </div>
+          <div class="field">
+            <label class="checkbox-row">
+              <input type="checkbox" name="webhook_active" value="1" {% if webhook_active %}checked{% endif %}>
+              <span>Enable webhook deliveries for API jobs</span>
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            <svg class="icon icon-sm"><use href="#i-check"></use></svg> Save webhook settings
+          </button>
+        </form>
+        <p class="field-hint">
+          Requests include <code>X-Piper-Event</code>, <code>X-Piper-Timestamp</code>, and
+          <code>X-Piper-Signature</code> (<code>sha256=HMAC(secret, timestamp + "." + body)</code>).
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Signing secret</h2>
+          <p class="card-subtitle">Verify that incoming webhook requests came from Piper Studio.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-value">
+              {% if webhook_active and webhook_url %}
+                <span class="tag is-success"><span class="dot"></span>active</span>
+              {% else %}
+                <span class="tag is-light">inactive</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Secret prefix</span>
+            <span class="detail-value mono">
+              {% if secret_prefix %}
+                {{ secret_prefix }}&hellip;
+              {% else %}
+                Not generated yet
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('webhooks.rotate_webhook_secret') }}" class="mt-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary btn-block" type="submit">
+            <svg class="icon icon-sm"><use href="#i-key"></use></svg>
+            {{ 'Rotate signing secret' if secret_prefix else 'Generate signing secret' }}
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+{% endblock %}

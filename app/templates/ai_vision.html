@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Image Recognition &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Image Recognition</h2>
+  <p class="topbar-subtitle">Analyze images using Groq vision models</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">AI &middot; Vision</span>
+      <h1 class="page-title">Image Recognition</h1>
+      <p class="page-subtitle">Upload an image and get a description or extracted text.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+  </header>
+
+  <div class="tool-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">New analysis</h2>
+          <p class="card-subtitle">Your image is sent to a Groq vision model over HTTPS.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-image"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.submit_ai_vision') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="field">
+            <label class="field-label" for="ai-vision-file">Image file</label>
+            <input type="file" id="ai-vision-file" name="file" class="input" accept="image/jpeg,image/png,image/webp" required>
+            <span class="field-hint">JPEG, PNG, WEBP. Max {{ max_upload_mb }} MB.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ai-vision-model">Model</label>
+            <span class="select-wrap">
+              <select id="ai-vision-model" name="model" class="input">
+                <option value="{{ model }}">{{ model }}</option>
+              </select>
+            </span>
+            <span class="field-hint">Configured by the server administrator.</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ai-vision-prompt">Custom prompt (optional)</label>
+            <textarea id="ai-vision-prompt" name="prompt" rows="3" class="input" placeholder="e.g. Extract all text from this image"></textarea>
+            <span class="field-hint">Leave empty for a general description.</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-image"></use></svg> Analyze image
+            </button>
+            <span class="field-hint">Processing happens in the background &mdash; you'll be taken to the job page.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">How it works</h2>
+          <p class="card-subtitle">Three quick steps.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-info"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <ol class="step-list">
+          <li><span class="step-number">1</span><div><strong>Upload image</strong><p>Choose a JPEG, PNG, or WEBP image.</p></div></li>
+          <li><span class="step-number">2</span><div><strong>Submit your job</strong><p>Work runs in the background, so the page stays fast.</p></div></li>
+          <li><span class="step-number">3</span><div><strong>Read the result</strong><p>View or download the description on the job page.</p></div></li>
+        </ol>
+        <div class="info-note mt-4">
+          <svg class="icon icon-sm"><use href="#i-lock"></use></svg>
+          <span>Your image is sent to Groq over HTTPS. Results are removed automatically after the retention window.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

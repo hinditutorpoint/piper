@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}API tokens &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">API tokens</h2>
+  <p class="topbar-subtitle">Developer access</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Developer</span>
+      <h1 class="page-title">API tokens</h1>
+      <p class="page-subtitle">Create and manage personal tokens for the REST API.</p>
+    </div>
+  </header>
+
+  {% if new_token %}
+    <section class="token-reveal">
+      <div class="token-reveal-head">
+        <span class="token-reveal-title"><svg class="icon icon-sm"><use href="#i-key"></use></svg> New token created</span>
+        <button class="btn btn-sm" type="button" data-copy="new-token-value">
+          <svg class="icon icon-sm"><use href="#i-copy"></use></svg> Copy
+        </button>
+      </div>
+      <p>Copy it now &mdash; for your security it will not be shown again.</p>
+      <code class="token-value" id="new-token-value">{{ new_token }}</code>
+    </section>
+  {% endif %}
+
+  <div class="card-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Create a token</h2>
+          <p class="card-subtitle">Give it a name you'll recognise later.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-key"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('tokens.create_token') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label class="field-label" for="token-name">Token name</label>
+            <input id="token-name" class="input" name="name" maxlength="64" required placeholder="e.g. Production app">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">
+            <svg class="icon icon-sm"><use href="#i-sparkles"></use></svg> Create token
+          </button>
+        </form>
+        <p class="field-hint">Tokens are stored as a one-way hash and can be revoked at any time.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Your tokens</h2>
+          <p class="card-subtitle">Only the prefix is shown after creation.</p>
+        </div>
+        <span class="tag is-primary">{{ tokens|length }} total</span>
+      </header>
+      {% if tokens %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Name</th><th>Prefix</th><th>Status</th><th>Created</th><th>Last used</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for token in tokens %}
+                <tr>
+                  <td><strong>{{ token['name'] }}</strong></td>
+                  <td class="mono">{{ token['token_prefix'] }}&hellip;</td>
+                  <td>
+                    {% if token['revoked_at'] %}
+                      <span class="tag is-danger"><span class="dot"></span>revoked</span>
+                    {% else %}
+                      <span class="tag is-success"><span class="dot"></span>active</span>
+                    {% endif %}
+                  </td>
+                  <td class="muted">{{ token['created_at'] }}</td>
+                  <td class="muted">{{ token['last_used_at'] or 'never' }}</td>
+                  <td>
+                    {% if not token['revoked_at'] %}
+                      <form method="post" action="{{ url_for('tokens.revoke_token', token_id=token['id']) }}" class="inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <svg class="icon"><use href="#i-key"></use></svg>
+          <p>No tokens yet. Create one to start using the API.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

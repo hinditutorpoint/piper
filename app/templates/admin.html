@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Admin &middot; Piper Studio{% endblock %}
+
+{% block crumb %}Admin settings{% endblock %}
+{% block topbar %}
+  <h1 class="page-title text-truncate">Admin settings</h1>
+{% endblock %}
+
+{% block content %}
+  <!-- ================= HERO ================= -->
+  <section class="hero mb-3 mb-lg-4">
+    <div class="hero-body">
+      <div class="min-w-0">
+        <span class="hero-kicker">
+          <svg class="icon icon-sm"><use href="#i-shield"></use></svg>
+          Administration &middot; Workspace control
+        </span>
+        <h2 class="hero-title">Admin settings</h2>
+        <p class="hero-sub mb-0">Control who can join and who can use the API.</p>
+      </div>
+      <span class="chip chip-brand ms-auto"><span class="chip-dot"></span> Administrator</span>
+    </div>
+  </section>
+
+  <!-- ================= REGISTRATION ================= -->
+  <section class="card-x mb-3 mb-lg-4">
+    <div class="hd">
+      <div class="hd-ico"><svg class="icon"><use href="#i-user"></use></svg></div>
+      <div class="min-w-0">
+        <h2 class="hd-title">Registration</h2>
+        <p class="hd-sub">Allow new users to create accounts.</p>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <div class="min-w-0">
+          <span class="stat-label">Current status</span>
+          <span class="badge {{ 'is-success' if registration_allowed else 'is-danger' }} ms-2">
+            {{ 'Open' if registration_allowed else 'Closed' }}
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('web.admin_registration') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="allow" value="{{ '0' if registration_allowed else '1' }}">
+          <button class="btn btn-soft btn-sm" type="submit">
+            {{ 'Close registration' if registration_allowed else 'Open registration' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AI FEATURES ================= -->
+  <section class="card-x mb-3 mb-lg-4">
+    <div class="hd">
+      <div class="hd-ico"><svg class="icon"><use href="#i-sparkles"></use></svg></div>
+      <div class="min-w-0">
+        <h2 class="hd-title">AI features</h2>
+        <p class="hd-sub">Cloud AI: text generation, speech-to-text, image recognition.</p>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <div class="min-w-0">
+          <span class="stat-label">Server-wide status</span>
+          <span class="badge {{ 'is-success' if ai_enabled() else 'is-danger' }} ms-2">
+            {{ 'Enabled' if ai_enabled() else 'Disabled' }}
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('web.admin_ai') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="allow" value="{{ '0' if ai_enabled() else '1' }}">
+          <button class="btn btn-soft btn-sm" type="submit">
+            {{ 'Disable AI' if ai_enabled() else 'Enable AI' }}
+          </button>
+        </form>
+        <span class="field-hint text-body-secondary ms-3">
+          Requires {{ 'GROQ_API_KEY' if current_app.config.get('GROQ_API_KEY') else 'GROQ_API_KEY not set' }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= USERS ================= -->
+  <section class="card-x mb-3 mb-lg-4">
+    <div class="hd">
+      <div class="hd-ico"><svg class="icon"><use href="#i-grid"></use></svg></div>
+      <div class="min-w-0">
+        <h2 class="hd-title">Users</h2>
+        <p class="hd-sub">Manage roles and API developer access.</p>
+      </div>
+      <span class="badge ms-auto">{{ users|length }} users</span>
+    </div>
+    <div class="bd table-responsive">
+      <table class="table table-x">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Dev access</th>
+            <th>Webhooks</th>
+            <th>AI</th>
+            <th class="small text-body-secondary">Created</th>
+            <th class="text-end small">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td class="fw-semibold">{{ user['email'] }}</td>
+              <td>
+                <span class="badge {{ 'is-warning' if user['role'] == 'admin' else 'is-light' }}">
+                  {{ user['role']|title }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ 'is-success' if user['is_dev_allowed'] else 'is-light' }}">
+                  {{ 'Allowed' if user['is_dev_allowed'] else 'Blocked' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ 'is-success' if user['webhook_enabled'] else 'is-light' }}">
+                  {{ 'Allowed' if user['webhook_enabled'] else 'Blocked' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ 'is-success' if user['ai_enabled'] else 'is-light' }}">
+                  {{ 'Allowed' if user['ai_enabled'] else 'Blocked' }}
+                </span>
+              </td>
+              <td class="small text-body-secondary">{{ user['created_at'] }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('web.admin_dev_access', user_id=user['id']) }}" class="d-inline me-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="allowed" value="{{ '0' if user['is_dev_allowed'] else '1' }}">
+                  <button class="btn btn-soft btn-sm" type="submit" title="{{ 'Revoke dev access' if user['is_dev_allowed'] else 'Grant dev access' }}">
+                    {{ 'Revoke dev' if user['is_dev_allowed'] else 'Allow dev' }}
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin_webhook_access', user_id=user['id']) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="allowed" value="{{ '0' if user['webhook_enabled'] else '1' }}">
+                  <button class="btn btn-soft btn-sm" type="submit" title="{{ 'Revoke webhook' if user['webhook_enabled'] else 'Grant webhook' }}">
+                    {{ 'Revoke webhook' if user['webhook_enabled'] else 'Allow webhook' }}
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin_user_ai', user_id=user['id']) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="allowed" value="{{ '0' if user['ai_enabled'] else '1' }}">
+                  <button class="btn btn-soft btn-sm" type="submit" title="{{ 'Revoke AI' if user['ai_enabled'] else 'Grant AI' }}">
+                    {{ 'Revoke AI' if user['ai_enabled'] else 'Allow AI' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,90 @@
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 wsgi:app
+    expose:
+      - "8000"
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY is required}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379/0
+      - WEB_UI=${WEB_UI:-true}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-false}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - DATA_DIR=/app/data
+      - DATABASE_PATH=/app/data/app.db
+      - STORAGE_DIR=/app/data/storage
+      - PIPER_MODELS_DIR=/app/models
+      - FILE_TTL_HOURS=${FILE_TTL_HOURS:-6}
+      - AI_ENABLED=${AI_ENABLED:-false}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_TEXT_MODEL=${GROQ_TEXT_MODEL:-llama-3.1-8b-instant}
+      - GROQ_STT_MODEL=${GROQ_STT_MODEL:-whisper-large-v3}
+      - GROQ_VISION_MODEL=${GROQ_VISION_MODEL:-meta-llama/llama-4-scout-17b-16e-instruct}
+      - AI_TIMEOUT=${AI_TIMEOUT:-120}
+      - MAX_AI_CHARS=${MAX_AI_CHARS:-5000}
+    volumes:
+      - app_data:/app/data
+      - piper_models:/app/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: sh -c "python download_models.py && python worker.py"
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY is required}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379/0
+      - DATA_DIR=/app/data
+      - DATABASE_PATH=/app/data/app.db
+      - STORAGE_DIR=/app/data/storage
+      - PIPER_MODELS_DIR=/app/models
+      - FILE_TTL_HOURS=${FILE_TTL_HOURS:-6}
+      - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-1}
+      - AI_ENABLED=${AI_ENABLED:-false}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_TEXT_MODEL=${GROQ_TEXT_MODEL:-llama-3.1-8b-instant}
+      - GROQ_STT_MODEL=${GROQ_STT_MODEL:-whisper-large-v3}
+      - GROQ_VISION_MODEL=${GROQ_VISION_MODEL:-meta-llama/llama-4-scout-17b-16e-instruct}
+      - AI_TIMEOUT=${AI_TIMEOUT:-120}
+      - MAX_AI_CHARS=${MAX_AI_CHARS:-5000}
+      - OMP_NUM_THREADS=2
+      - ORT_NUM_THREADS=2
+    volumes:
+      - app_data:/app/data
+      - piper_models:/app/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory 256mb
+      --maxmemory-policy noeviction
+      --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  piper_models:
+  redis_data:

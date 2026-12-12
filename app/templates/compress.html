@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}Image compression &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Image compression</h2>
+  <p class="topbar-subtitle">Resize, re-encode and compare</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Tool 02 &middot; Images</span>
+      <h1 class="page-title">Image compression</h1>
+      <p class="page-subtitle">Fine-tune the output, then compare the result with your original.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+  </header>
+
+  <div class="tool-grid"
+       x-data="compressForm"
+       data-status-url="{{ url_for('web.job_status', job_id='__JOB__') }}"
+       data-max-upload-bytes="{{ max_upload_mb * 1024 * 1024 }}">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Compression settings</h2>
+          <p class="card-subtitle">Upload an image and choose how it should be processed.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" x-on:click="resetOptions">Reset</button>
+      </header>
+
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.submit_compress') }}"
+              enctype="multipart/form-data" x-on:submit.prevent="submit">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label class="dropzone" x-on:dragover.prevent x-on:drop.prevent="dropFile">
+            <span class="dropzone-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+            <span class="dropzone-title">Choose an image or drop it here</span>
+            <span class="dropzone-hint">JPEG, PNG or WEBP &middot; Max {{ max_upload_mb }} MB</span>
+            <input type="file" name="file" accept="image/jpeg,image/png,image/webp"
+                   x-on:change="pickFile">
+          </label>
+
+          <template x-if="previewUrl">
+            <div class="preview-frame">
+              <img class="preview" x-bind:src="previewUrl" alt="Selected image preview">
+            </div>
+          </template>
+
+          <div class="options-head">
+            <span class="field-label">Options</span>
+            <span class="field-hint">Changes are applied by the background worker.</span>
+          </div>
+
+          <div class="options-grid">
+            <div class="field option">
+              <label class="field-label" for="quality">Quality <span class="option-value" x-text="quality"></span>%</label>
+              <input id="quality" class="input-range" type="range" name="quality"
+                     min="1" max="100" x-model="quality">
+              <span class="field-hint">Applies to JPEG and WEBP.</span>
+            </div>
+
+            <div class="field option">
+              <label class="field-label" for="output-format">Output format</label>
+              <span class="select-wrap">
+                <select id="output-format" name="output_format" class="input" x-model="format">
+                  <option value="original">Keep original</option>
+                  {% for option in output_formats %}
+                    {% if option != 'original' %}<option value="{{ option }}">{{ option|upper }}</option>{% endif %}
+                  {% endfor %}
+                </select>
+              </span>
+            </div>
+
+            <div class="field option">
+              <label class="field-label" for="resize-mode">Resize mode</label>
+              <span class="select-wrap">
+                <select id="resize-mode" name="resize_mode" class="input" x-model="resizeMode">
+                  {% for mode in resize_modes %}
+                    <option value="{{ mode }}">{{ mode|title }}</option>
+                  {% endfor %}
+                </select>
+              </span>
+              <span class="field-hint">Fit keeps proportions; cover crops; stretch fills exactly.</span>
+            </div>
+
+            <div class="field option">
+              <label class="field-label" for="max-width">Max width</label>
+              <input id="max-width" class="input" type="number" name="max_width"
+                     min="16" max="10000" placeholder="Original" x-model="maxWidth">
+            </div>
+
+            <div class="field option">
+              <label class="field-label" for="max-height">Max height</label>
+              <input id="max-height" class="input" type="number" name="max_height"
+                     min="16" max="10000" placeholder="Original" x-model="maxHeight">
+            </div>
+
+            <div class="field option">
+              <span class="field-label">Extra processing</span>
+              <div class="check-grid">
+                <label class="check-option">
+                  <input type="checkbox" name="auto_rotate" x-model="autoRotate">
+                  <span class="check-box"><svg class="icon icon-sm"><use href="#i-check"></use></svg></span>
+                  <span>Auto-rotate</span>
+                </label>
+                <label class="check-option">
+                  <input type="checkbox" name="grayscale" x-model="grayscale">
+                  <span class="check-box"><svg class="icon icon-sm"><use href="#i-check"></use></svg></span>
+                  <span>Grayscale</span>
+                </label>
+                <label class="check-option">
+                  <input type="checkbox" name="sharpen" x-model="sharpen">
+                  <span class="check-box"><svg class="icon icon-sm"><use href="#i-check"></use></svg></span>
+                  <span>Sharpen</span>
+                </label>
+                <label class="check-option">
+                  <input type="checkbox" name="keep_metadata" x-model="keepMetadata">
+                  <span class="check-box"><svg class="icon icon-sm"><use href="#i-check"></use></svg></span>
+                  <span>Keep metadata</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row mt-4">
+            <button class="btn btn-primary" type="submit" x-bind:disabled="busy">
+              <svg class="icon icon-sm"><use href="#i-image"></use></svg> Compress image
+            </button>
+            <span class="tag is-warning" x-show="busy">Working&hellip;</span>
+          </div>
+        </form>
+
+        <p class="form-error" x-show="error" x-text="error"></p>
+
+        <div class="result-panel" x-show="jobId">
+          <div class="btn-row">
+            <span class="field-hint">Job</span>
+            <code x-text="jobId"></code>
+            <span class="tag" x-bind:class="statusClass" x-text="status"></span>
+          </div>
+
+          <template x-if="resultUrl">
+            <div class="mt-4">
+              <div class="compare-grid">
+                <div class="compare-item">
+                  <span class="compare-label">Before</span>
+                  <template x-if="beforeUrl">
+                    <img class="preview" x-bind:src="beforeUrl" alt="Original image">
+                  </template>
+                  <span class="compare-size" x-text="formatSize(beforeBytes)"></span>
+                </div>
+                <div class="compare-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></div>
+                <div class="compare-item">
+                  <span class="compare-label">After</span>
+                  <img class="preview" x-bind:src="resultUrl" alt="Compressed result">
+                  <span class="compare-size" x-text="formatSize(afterBytes)"></span>
+                </div>
+              </div>
+
+              <div class="savings-bar">
+                <div><span class="stat-label">Saved</span><strong x-text="formatSize(savedBytes)"></strong></div>
+                <div><span class="stat-label">Reduction</span><strong x-text="savingsPercent + '%'"></strong></div>
+                <a class="btn btn-secondary btn-sm" x-bind:href="downloadUrl">
+                  <svg class="icon icon-sm"><use href="#i-download"></use></svg> Download result
+                </a>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Good to know</h2>
+          <p class="card-subtitle">How each setting affects your file.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-info"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <ul class="info-list">
+          <li><strong>Fit</strong><span>Keeps the aspect ratio and never enlarges small images.</span></li>
+          <li><strong>Cover</strong><span>Crops to the exact width and height you enter.</span></li>
+          <li><strong>Stretch</strong><span>Forces the exact dimensions, ignoring proportions.</span></li>
+          <li><strong>Grayscale</strong><span>Converts to black and white, often much smaller.</span></li>
+          <li><strong>Sharpen</strong><span>Restores detail lost when quality is lowered.</span></li>
+          <li><strong>Metadata</strong><span>EXIF and GPS are removed unless you opt in to keep them.</span></li>
+        </ul>
+        <div class="info-note mt-4">
+          <svg class="icon icon-sm"><use href="#i-shield"></use></svg>
+          <span>Only JPEG, PNG and WEBP files are accepted. File type is checked by magic bytes, not the filename.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/axios.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='compress.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='vendor/alpine-csp.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+{% endblock %}

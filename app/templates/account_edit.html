@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Edit account &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Edit account</h2>
+  <p class="topbar-subtitle">Update your profile details</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Account</span>
+      <h1 class="page-title">Edit account</h1>
+      <p class="page-subtitle">Change the name shown in your workspace or the email you sign in with.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.profile') }}">Back to profile</a>
+  </header>
+
+  <div class="tool-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Profile details</h2>
+          <p class="card-subtitle">These details are private to your account.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-settings"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.account_edit') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label class="field-label" for="display-name">Display name</label>
+            <input id="display-name" class="input" type="text" name="display_name"
+                   maxlength="80" value="{{ g.user['display_name'] or '' }}"
+                   autocomplete="name" placeholder="Your name">
+            <span class="field-hint">Shown in the workspace and on your profile. Leave blank to use your email.</span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="email">Email address</label>
+            <input id="email" class="input" type="email" name="email"
+                   maxlength="254" value="{{ g.user['email'] }}"
+                   autocomplete="email" required>
+            <span class="field-hint">You'll use this address to sign in. It must be unique.</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">
+              <svg class="icon icon-sm"><use href="#i-check"></use></svg> Save changes
+            </button>
+            <a class="btn btn-ghost" href="{{ url_for('web.profile') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Account security</h2>
+          <p class="card-subtitle">Other things you can manage.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-lock"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <ul class="info-list">
+          <li><strong>Password</strong><span>Update it from your profile page.</span></li>
+          <li><strong>API tokens</strong><span>Available to admins and permitted developers.</span></li>
+          <li><strong>Job history</strong><span>Only you can see your jobs and files.</span></li>
+        </ul>
+        <div class="btn-row mt-4">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('web.profile') }}">
+            <svg class="icon icon-sm"><use href="#i-lock"></use></svg> Change password
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

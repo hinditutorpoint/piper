@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Translation &middot; Piper Studio{% endblock %}
+
+{% block topbar %}
+  <h2 class="topbar-title">Translation</h2>
+  <p class="topbar-subtitle">Translate text with Argos Translate</p>
+{% endblock %}
+
+{% block content %}
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Tool 03 &middot; Language</span>
+      <h1 class="page-title">Translation</h1>
+      <p class="page-subtitle">Pick an installed language pair, paste your text, and run it in the background.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('web.index') }}">Back to dashboard</a>
+  </header>
+
+  {% if not languages %}
+    <div class="alert alert-warning">
+      <svg class="icon icon-sm"><use href="#i-alert"></use></svg>
+      <span>No Argos Translate language models are installed yet. Install one with
+        <span class="mono">python install_translate_models.py en hi</span>, then restart the worker.</span>
+    </div>
+  {% endif %}
+
+  <div class="tool-grid">
+    <section class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">New translation</h2>
+          <p class="card-subtitle">Input stays private &mdash; translation runs in the worker.</p>
+        </div>
+        <span class="card-icon"><svg class="icon"><use href="#i-language"></use></svg></span>
+      </header>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('web.submit_translate') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="translation-languages">
+            <div class="field">
+              <label class="field-label" for="translate-source">From</label>
+              <span class="select-wrap">
+                <select id="translate-source" name="source" class="input" required>
+                  {% for code in languages %}
+                    <option value="{{ code }}" {% if code == 'en' %}selected{% endif %}>{{ code|upper }}</option>
+                  {% endfor %}
+                </select>
+              </span>
+            </div>
+            <button class="btn btn-secondary btn-sm swap-btn" type="button"
+                    data-translate-swap aria-label="Swap languages"
+                    title="Swap languages">
+              <svg class="icon icon-sm"><use href="#i-swap"></use></svg>
+            </button>
+            <div class="field">
+              <label class="field-label" for="translate-target">To</label>
+              <span class="select-wrap">
+                <select id="translate-target" name="target" class="input" required>
+                  {% for code in languages %}
+                    <option value="{{ code }}" {% if code == 'hi' %}selected{% endif %}>{{ code|upper }}</option>
+                  {% endfor %}
+                </select>
+              </span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="translate-text">Text to translate</label>
+            <textarea id="translate-text" class="textarea" name="input" rows="9"
+                      maxlength="{{ max_chars }}" data-character-counter required
+                      placeholder="Paste the text you want translated…"></textarea>
+            <span class="field-hint" data-counter-output>Up to {{ max_chars }} characters.</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit" {% if not languages %}disabled{% endif %}>
+              <svg class="icon icon-sm"><use href="#i-language"></use></svg> Translate text
+            </button>
+            <span class="field-hint">You'll be taken to the job page while the worker runs.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card">
+      <header class="card-head">
+        <div class="card-head-text">
+          <h2 class="card-title">Installed languages</h2>
+          <p class="card-subtitle">{{ pairs|length }} available pair{{ '' if pairs|length == 1 else 's' }}.</p>
+        </div>
+        <span class="card-icon teal"><svg class="icon"><use href="#i-info"></use></svg></span>
+      </header>
+      <div class="card-body">
+        {% if pairs %}
+          <div class="pair-list">
+            {% for pair in pairs %}
+              <span class="badge is-light mono">{{ pair.split('-')[0]|upper }} &rarr; {{ pair.split('-')[1]|upper }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="field-hint">No pairs available. Install an Argos language package to enable this tool.</p>
+        {% endif %}
+
+        <ol class="step-list mt-4">
+          <li><span class="step-number">1</span><div><strong>Choose a pair</strong><p>Only installed models are listed.</p></div></li>
+          <li><span class="step-number">2</span><div><strong>Add your text</strong><p>Up to {{ max_chars }} characters per job.</p></div></li>
+          <li><span class="step-number">3</span><div><strong>Copy the result</strong><p>Read or download the translated text when the job completes.</p></div></li>
+        </ol>
+
+        <div class="info-note mt-4">
+          <svg class="icon icon-sm"><use href="#i-lock"></use></svg>
+          <span>Translations are stored in your private workspace and cleaned up with your other jobs.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

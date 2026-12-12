@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+{% block title %}Workspace &middot; Piper Studio{% endblock %}
+
+{% block crumb %}{% if overview %}Admin Dashboard{% else %}Dashboard{% endif %}{% endblock %}
+{% block topbar %}
+  <h1 class="page-title text-truncate">Dashboard</h1>
+{% endblock %}
+
+{% block content %}
+  <!-- ================= HERO ================= -->
+  <section class="hero mb-3 mb-lg-4">
+    <div class="hero-body">
+      <div class="min-w-0">
+        <span class="hero-kicker">
+          <svg class="icon icon-sm"><use href="#i-bolt"></use></svg>
+          {% if overview %}Administrator Workspace{% else %}Workspace Ready{% endif %} &middot; Background Worker Online
+        </span>
+        <h2 class="hero-title">Welcome back, {{ g.user['display_name'] or g.user['email'].split('@')[0]|replace('.', ' ')|title }}</h2>
+        <p class="hero-sub mb-0">
+          <b>{{ stats.get('processing', 0) + stats.get('queued', 0) }}</b> jobs in progress &middot;
+          <b>{{ stats.get('completed', 0) }}</b> completed &middot;
+          <b>{{ stats.get('total', 0) }}</b> total
+        </p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-light fw-semibold" href="{{ url_for('web.tts_page') }}">
+          <svg class="icon icon-sm me-1"><use href="#i-waveform"></use></svg> New TTS
+        </a>
+        <a class="btn btn-outline-light" href="{{ url_for('web.compress_page') }}">
+          <svg class="icon icon-sm me-1"><use href="#i-image"></use></svg> Compress Image
+        </a>
+        <a class="btn btn-outline-light" href="{{ url_for('web.jobs_page') }}">
+          <svg class="icon icon-sm me-1"><use href="#i-clock"></use></svg> Queue
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="row g-3 g-lg-4 mb-3 mb-lg-4" aria-label="Job summary">
+    <div class="col-6 col-xl-3">
+      <div class="card-x stat">
+        <div class="stat-ico ico-brand"><svg class="icon"><use href="#i-grid"></use></svg></div>
+        <div class="min-w-0">
+          <div class="stat-label">Total jobs</div>
+          <div class="stat-value">{{ stats.get('total', 0) }}</div>
+          <div class="stat-trend up">All workspace tasks</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card-x stat">
+        <div class="stat-ico ico-green"><svg class="icon"><use href="#i-check-circle"></use></svg></div>
+        <div class="min-w-0">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value">{{ stats.get('completed', 0) }}</div>
+          <div class="stat-trend up">Ready to download</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card-x stat">
+        <div class="stat-ico ico-amber"><svg class="icon"><use href="#i-clock"></use></svg></div>
+        <div class="min-w-0">
+          <div class="stat-label">In progress</div>
+          <div class="stat-value">{{ stats.get('processing', 0) + stats.get('queued', 0) }}</div>
+          <div class="stat-trend up">Queued &amp; running</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card-x stat">
+        <div class="stat-ico ico-red"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <div class="min-w-0">
+          <div class="stat-label">Failed</div>
+          <div class="stat-value">{{ stats.get('failed', 0) }}</div>
+          <div class="stat-trend down">Needs attention</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if overview %}
+  <!-- ================= ADMIN WORKSPACE CONTROL ================= -->
+  <section class="card-x mb-3 mb-lg-4">
+    <div class="hd">
+      <div class="hd-ico"><svg class="icon"><use href="#i-shield"></use></svg></div>
+      <div class="min-w-0">
+        <h2 class="hd-title">Workspace control</h2>
+        <p class="hd-sub">Site-wide numbers and quick administrative actions</p>
+      </div>
+      <span class="chip chip-brand ms-auto">Administrator</span>
+    </div>
+    <div class="bd">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="card-x stat">
+            <div class="stat-ico ico-brand"><svg class="icon"><use href="#i-user"></use></svg></div>
+            <div><div class="stat-label">Users</div><div class="stat-value">{{ overview.users }}</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card-x stat">
+            <div class="stat-ico ico-green"><svg class="icon"><use href="#i-grid"></use></svg></div>
+            <div><div class="stat-label">All jobs</div><div class="stat-value">{{ overview.jobs }}</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card-x stat">
+            <div class="stat-ico ico-amber"><svg class="icon"><use href="#i-key"></use></svg></div>
+            <div><div class="stat-label">Active tokens</div><div class="stat-value">{{ overview.tokens }}</div></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card-x stat">
+            <div class="stat-ico ico-cyan"><svg class="icon"><use href="#i-shield"></use></svg></div>
+            <div>
+              <div class="stat-label">Registration</div>
+              <div class="stat-value">{% if overview.registration %}Open{% else %}Closed{% endif %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a class="btn btn-soft btn-sm" href="{{ url_for('web.admin') }}">
+          <svg class="icon icon-sm me-1"><use href="#i-settings"></use></svg> Admin settings
+        </a>
+        <a class="btn btn-soft btn-sm" href="{{ url_for('tokens.tokens_page') }}">
+          <svg class="icon icon-sm me-1"><use href="#i-key"></use></svg> API tokens
+        </a>
+        <span class="chip ms-md-auto">{{ overview.active }} in flight &middot; {{ overview.completed }} completed &middot; {{ overview.failed }} failed</span>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ================= STUDIO TOOLS ================= -->
+  <section class="row g-3 g-lg-4 mb-3 mb-lg-4">
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico"><svg class="icon icon-lg"><use href="#i-waveform"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Text to speech</h2>
+            <p class="hd-sub">Natural voice synthesis</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Turn written text into natural voice audio with a choice of built-in voices.</p>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="chip">Up to {{ max_chars|default(5000) }} chars</span>
+          <span class="chip">MP3 output</span>
+        </div>
+        <a class="btn btn-grad mt-auto" href="{{ url_for('web.tts_page') }}">
+          Open text to speech <svg class="icon icon-sm ms-1"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico ico-teal"><svg class="icon icon-lg"><use href="#i-image"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Image compression</h2>
+            <p class="hd-sub">Resize, re-encode &amp; compare</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Shrink images with precise control over quality, dimensions and output format.</p>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="chip">JPEG / PNG / WEBP</span>
+          <span class="chip">Max {{ max_upload_mb|default(10) }} MB</span>
+        </div>
+        <a class="btn btn-grad mt-auto" href="{{ url_for('web.compress_page') }}">
+          Open image compression <svg class="icon icon-sm ms-1"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico ico-amber"><svg class="icon icon-lg"><use href="#i-language"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Translation</h2>
+            <p class="hd-sub">Private offline translation</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Translate text between installed languages with Argos Translate.</p>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="chip">{{ translate_pairs|default([])|length }} language pair{{ '' if translate_pairs|default([])|length == 1 else 's' }}</span>
+          <span class="chip">Background queue</span>
+        </div>
+        <a class="btn btn-grad mt-auto" href="{{ url_for('web.translate_page') }}">
+          Open translation <svg class="icon icon-sm ms-1"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </article>
+    </div>
+
+    {% if ai_enabled() %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico"><svg class="icon icon-lg"><use href="#i-sparkles"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">AI text generation</h2>
+            <p class="hd-sub">Cloud language models</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Generate text with Groq cloud language models in the background.</p>
+        <a class="btn btn-soft mt-auto" href="{{ url_for('web.ai_text_page') }}">Open AI text generation</a>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico ico-teal"><svg class="icon icon-lg"><use href="#i-mic"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Speech to text</h2>
+            <p class="hd-sub">Whisper transcription</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Transcribe MP3, WAV, M4A, OGG and FLAC audio files into text.</p>
+        <a class="btn btn-soft mt-auto" href="{{ url_for('web.ai_stt_page') }}">Open speech to text</a>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card-x preset">
+        <div class="d-flex align-items-center gap-3">
+          <div class="preset-ico ico-amber"><svg class="icon icon-lg"><use href="#i-image"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Image recognition</h2>
+            <p class="hd-sub">Vision model analysis</p>
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0">Describe images or extract text using Groq vision models.</p>
+        <a class="btn btn-soft mt-auto" href="{{ url_for('web.ai_vision_page') }}">Open image recognition</a>
+      </article>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ================= RECENT JOBS & WORKFLOW ================= -->
+  <section class="row g-3 g-lg-4">
+    <div class="col-12 col-xl-7">
+      <div class="card-x h-100">
+        <div class="hd">
+          <div class="hd-ico"><svg class="icon"><use href="#i-clock"></use></svg></div>
+          <div class="min-w-0">
+            <h2 class="hd-title">Recent jobs</h2>
+            <p class="hd-sub">Your latest activity across all tools</p>
+          </div>
+          <a class="btn btn-sm btn-soft ms-auto" href="{{ url_for('web.jobs_page') }}">View all jobs</a>
+        </div>
+        {% if jobs %}
+          <div class="table-responsive">
+            <table class="table table-x">
+              <thead>
+                <tr><th>Job</th><th>Type</th><th>Status</th><th>Created</th></tr>
+              </thead>
+              <tbody>
+                {% for job in jobs %}
+                  <tr>
+                    <td><a class="mono fw-semibold text-decoration-none" href="{{ url_for('web.job_detail', job_id=job['id']) }}">{{ job['id'][:12] }}&hellip;</a></td>
+                    <td><span class="chip">{{ job['kind']|replace('_', ' ')|title }}</span></td>
+                    <td>
+                      {% if job['status'] == 'completed' %}
+                        <span class="status st-done">{{ job['status'] }}</span>
+                      {% elif job['status'] == 'failed' %}
+                        <span class="status st-failed">{{ job['status'] }}</span>
+                      {% elif job['status'] == 'processing' %}
+                        <span class="status st-running">{{ job['status'] }}</span>
+                      {% else %}
+                        <span class="status st-queued">{{ job['status'] }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-body-secondary">{{ job['created_at'] }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="bd text-center text-body-secondary py-5">
+            <svg class="icon icon-lg mb-2"><use href="#i-folder"></use></svg>
+            <p class="small mb-0">No jobs yet. Generate audio, compress an image or translate text to get started.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      {% if not overview %}
+        <div class="card-x h-100">
+          <div class="hd">
+            <div class="hd-ico teal"><svg class="icon"><use href="#i-sparkles"></use></svg></div>
+            <div>
+              <h2 class="hd-title">New here?</h2>
+              <p class="hd-sub">Three steps to your first result</p>
+            </div>
+          </div>
+          <div class="bd">
+            <ol class="step-list">
+              <li><span class="step-number">1</span><div><strong>Choose a tool</strong><p>Speech, image compression or translation.</p></div></li>
+              <li><span class="step-number">2</span><div><strong>Submit your job</strong><p>Work runs in the background, so the page stays fast.</p></div></li>
+              <li><span class="step-number">3</span><div><strong>Track and download</strong><p>Follow progress on the job page and save your file.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      {% elif overview and overview.recent %}
+        <div class="card-x h-100">
+          <div class="hd">
+            <div class="hd-ico"><svg class="icon"><use href="#i-grid"></use></svg></div>
+            <div>
+              <h2 class="hd-title">All recent jobs</h2>
+              <p class="hd-sub">Activity across every account</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-x">
+              <thead>
+                <tr><th>Job</th><th>User</th><th>Type</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for job in overview.recent %}
+                  <tr>
+                    <td class="mono">{{ job['id'][:12] }}&hellip;</td>
+                    <td class="small">{{ job['email'] }}</td>
+                    <td class="small">{{ job['kind']|title }}</td>
+                    <td><span class="status st-queued">{{ job['status'] }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <div class="card-x h-100">
+          <div class="hd">
+            <div class="hd-ico teal"><svg class="icon"><use href="#i-shield"></use></svg></div>
+            <div>
+              <h2 class="hd-title">System status</h2>
+              <p class="hd-sub">Worker &amp; storage health</p>
+            </div>
+            <span class="chip chip-online ms-auto"><span class="chip-dot"></span> Online</span>
+          </div>
+          <div class="bd d-flex flex-column gap-3">
+            <p class="small text-body-secondary mb-0">Background workers are ready to process TTS, image compression, and translation jobs.</p>
+            <div class="d-flex gap-2">
+              <a class="btn btn-soft flex-fill" href="{{ url_for('web.admin') }}">Admin settings</a>
+              <a class="btn btn-soft flex-fill" href="{{ url_for('web.jobs_page') }}">All jobs</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
